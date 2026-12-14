@@ -97,25 +97,27 @@ func maskable(e *Entry) bool {
 	return false
 }
 
-// matchMasked runs the masked pass over texts, which must come from Fold,
-// and appends its deciding matches to found and its allow spans to allows.
-func (s *Set) matchMasked(texts []normalize.Text, found []Match, allows []Span) ([]Match, []Span) {
+// matchMasked runs the masked pass over the texts of scans, which must come
+// from Fold, and appends its deciding matches to found and its allow spans
+// to allows.
+func (s *Set) matchMasked(scans []scan, found []Match, allows []Span) ([]Match, []Span) {
 	budget := maskBudget
-	for vi := range s.Views {
-		if vi >= len(texts) || budget <= 0 {
+	for vi := range scans {
+		if budget <= 0 {
 			break
 		}
 		if len(s.Views[vi].masked.lens) == 0 {
 			continue
 		}
-		found, allows = s.matchMaskedView(vi, &texts[vi], found, allows, &budget)
+		found, allows = s.matchMaskedView(vi, &scans[vi], found, allows, &budget)
 	}
 	return found, allows
 }
 
-// matchMaskedView runs the masked pass over the text t of view vi.
-func (s *Set) matchMaskedView(vi int, t *normalize.Text, found []Match, allows []Span, budget *int) ([]Match, []Span) {
+// matchMaskedView runs the masked pass over the text of view vi.
+func (s *Set) matchMaskedView(vi int, sc *scan, found []Match, allows []Span, budget *int) ([]Match, []Span) {
 	v := &s.Views[vi]
+	t := sc.t
 	n := len(t.Runes)
 	if len(t.Wild) != n {
 		return found, allows
@@ -158,7 +160,7 @@ func (s *Set) matchMaskedView(vi int, t *normalize.Text, found []Match, allows [
 					if e.Rule.Match == rule.Exact && (start != 0 || end != n) {
 						continue
 					}
-					sp, ok := s.accept(e, t, start, end)
+					sp, ok := s.accept(e, sc, start, end)
 					if !ok {
 						continue
 					}

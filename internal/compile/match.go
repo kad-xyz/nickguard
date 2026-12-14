@@ -36,18 +36,20 @@ func (s *Set) Fold(nick string) []normalize.Text {
 func (s *Set) Match(texts []normalize.Text) []Match {
 	var found []Match
 	var allows []Span
-	for vi := range s.Views {
-		if vi >= len(texts) {
-			break
-		}
+	scans := make([]scan, min(len(texts), len(s.Views)))
+	for vi := range scans {
+		scans[vi] = scan{t: &texts[vi]}
+	}
+	for vi := range scans {
 		v := &s.Views[vi]
-		t := &texts[vi]
+		sc := &scans[vi]
+		t := sc.t
 		if len(t.Runes) == 0 {
 			continue
 		}
 		try := func(ei, start, end int) {
 			e := &v.Entries[ei]
-			sp, ok := s.accept(e, t, start, end)
+			sp, ok := s.accept(e, sc, start, end)
 			if !ok {
 				return
 			}
@@ -69,14 +71,15 @@ func (s *Set) Match(texts []normalize.Text) []Match {
 			return true
 		})
 	}
-	found, allows = s.matchMasked(texts, found, allows)
+	found, allows = s.matchMasked(scans, found, allows)
 	found = s.matchSkeleton(texts, found)
 	return dedup(allowed(found, allows))
 }
 
 // accept checks an occurrence of e at folded runes [start, end) of t and
 // returns its span in original runes.
-func (s *Set) accept(e *Entry, t *normalize.Text, start, end int) (Span, bool) {
+func (s *Set) accept(e *Entry, sc *scan, start, end int) (Span, bool) {
+	t := sc.t
 	if start < 0 || end > len(t.Runes) || end-start != len(e.Runes) || end <= start {
 		return Span{}, false
 	}
@@ -122,6 +125,10 @@ func (s *Set) accept(e *Entry, t *normalize.Text, start, end int) (Span, bool) {
 		sp.Start = min(sp.Start, t.Start[k])
 		sp.End = max(sp.End, t.End[k])
 	}
+	sp = trimRepeats(e, t, start, end, firstLo, lastHi, sp)
+	if inNumber(t.Orig, sp, s.before(t.Orig, sp.Start), s.after(t.Orig, sp.End)) {
+		return Span{}, false
+	}
 	if m == rule.Contains {
 		return sp, true
 	}
@@ -129,13 +136,88 @@ func (s *Set) accept(e *Entry, t *normalize.Text, start, end int) (Span, bool) {
 	if !spelledOut(t, start, end, firstLo, lastHi) {
 		return Span{}, false
 	}
-	if m != rule.Suffix && !isBoundary(t.Orig, sp.Start, s.before(t.Orig, sp.Start)) {
+	if m != rule.Suffix && !s.boundary(sc, sp, sp.Start, s.before(t.Orig, sp.Start)) {
 		return Span{}, false
 	}
-	if m != rule.Prefix && !isBoundary(t.Orig, sp.End-1, s.after(t.Orig, sp.End)) {
+	if m != rule.Prefix && !s.boundary(sc, sp, sp.End-1, s.after(t.Orig, sp.End)) {
 		return Span{}, false
 	}
 	return sp, true
+}
+
+// trimRepeats leaves out of the span sp the lookalikes at its edges that
+// only repeat the adjacent real letter of the same run and are not needed
+// for the repeats of the pattern: in "suka4ever" the 4 folds to a and
+// collapses into the final a of "suka", but it is not part of the word.
+// The trimmed lookalikes are then outside the match for the boundary test
+// and are not part of the reported span ("ass5" reports "ass"). A run made
+// only of lookalikes ("a55") is kept whole. Only pieces with one original
+// rune per folded repeat are trimmed.
+func trimRepeats(e *Entry, t *normalize.Text, start, end, firstLo, lastHi int, sp Span) Span {
+	last := end - 1
+	orig := t.Orig
+	// Repeats available in the used pieces of an edge run.
+	avail := func(lo, hi int) int {
+		n := 0
+		for p := lo; p < hi; p++ {
+			n += t.PieceRun[p]
+		}
+		return n
+	}
+	firstHi := t.PieceOff[start] + t.PieceNum[start]
+	lastLo := t.PieceOff[last]
+	if start == last {
+		firstHi, lastLo = lastHi, firstLo
+	}
+
+	cut := 0 // repeats trimmed on the right, shared with the left for a single run
+	if p := lastHi - 1; sp.End == t.PieceEnd[p] && t.PieceEnd[p]-t.PieceStart[p] == t.PieceRun[p] {
+		ps, pe := t.PieceStart[p], t.PieceEnd[p]
+		have, need := avail(lastLo, lastHi), e.Run[len(e.Run)-1]
+		k := 0
+		for k < pe-ps-1 && !unicode.IsLetter(orig[pe-1-k]) && have-(k+1) >= need {
+			k++
+		}
+		if k > 0 && unicode.IsLetter(orig[pe-1-k]) {
+			sp.End -= k
+			cut = k
+		}
+	}
+	if p := firstLo; sp.Start == t.PieceStart[p] && t.PieceEnd[p]-t.PieceStart[p] == t.PieceRun[p] {
+		ps, pe := t.PieceStart[p], t.PieceEnd[p]
+		if start == last && p == lastHi-1 {
+			pe -= cut
+		}
+		have, need := avail(firstLo, firstHi), e.Run[0]
+		if start == last {
+			have -= cut
+		}
+		k := 0
+		for k < pe-ps-1 && !unicode.IsLetter(orig[ps+k]) && have-(k+1) >= need {
+			k++
+		}
+		if k > 0 && unicode.IsLetter(orig[ps+k]) {
+			sp.Start += k
+		}
+	}
+	return sp
+}
+
+// inNumber reports whether the span sp has no real letter and the original
+// rune directly before it (index before) or after it (index after) is a
+// number: then the match is part of a number ("Sasha2455", "Max19455"),
+// not a word written with lookalikes.
+func inNumber(orig []rune, sp Span, before, after int) bool {
+	digitAt := func(j int) bool { return j >= 0 && j < len(orig) && unicode.IsNumber(orig[j]) }
+	if !digitAt(before) && !digitAt(after) {
+		return false
+	}
+	for j := sp.Start; j < sp.End; j++ {
+		if unicode.IsLetter(orig[j]) {
+			return false
+		}
+	}
+	return true
 }
 
 // trailingPieces returns the index of the first of the fewest trailing
@@ -247,19 +329,18 @@ func isBoundary(orig []rune, inside, outside int) bool {
 	if (inL && outN) || (inN && outL) {
 		return true
 	}
-	if inL && outL {
-		first, second := out, in // left edge: outside comes first
-		if outside > inside {
-			first, second = in, out
-		}
-		if unicode.IsLower(first) && unicode.IsUpper(second) {
-			return true
-		}
-		if script(in) != script(out) {
-			return true
-		}
+	return inL && outL && letterChange(orig, inside, outside)
+}
+
+// letterChange reports whether a word boundary lies between the letters
+// orig[i] and orig[j]: the earlier of the two in the nickname is lower case
+// and the later upper case, or they belong to different scripts.
+func letterChange(orig []rune, i, j int) bool {
+	if j < i {
+		i, j = j, i
 	}
-	return false
+	a, b := orig[i], orig[j]
+	return unicode.IsLower(a) && unicode.IsUpper(b) || script(a) != script(b)
 }
 
 // frequentScripts are tried first when looking up the script of a letter.

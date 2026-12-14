@@ -126,8 +126,6 @@ func guardWith(t *testing.T, rules ...rule.Rule) *nickguard.Guard {
 	return g
 }
 
-// Letters spelled out one by one, including doubled letters, still match
-// Token rules; mixed pieces do not.
 // A lower-case letter followed by an upper-case one is a word boundary on
 // either edge of a match; upper followed by lower is not.
 func TestCheckCaseBoundary(t *testing.T) {
@@ -137,28 +135,271 @@ func TestCheckCaseBoundary(t *testing.T) {
 		r("shit", rule.Token, rule.Block, "profanity", ""),
 		r("cunt", rule.Token, rule.Block, "profanity", ""),
 		r("ass", rule.Suffix, rule.Block, "profanity", ""),
+		r("dick", rule.Prefix, rule.Block, "profanity", ""),
 	)
 	for nick, span := range map[string]nickguard.Span{
-		"fuckYou":     {Start: 0, End: 4},
-		"FuckYou":     {Start: 0, End: 4},
-		"хуйМоржовый": {Start: 0, End: 3},
-		"ShitHappens": {Start: 0, End: 4},
-		"assKing":     {Start: 0, End: 3},
-		"BigFuck":     {Start: 3, End: 7},
-		"bigFuckYou":  {Start: 3, End: 7},
-		"fuck1":       {Start: 0, End: 4},
-		"fuckх":       {Start: 0, End: 4},
+		"fu*kYou":       {Start: 0, End: 4}, // masked-letter pass
+		"BigFu*kYou":    {Start: 3, End: 7},
+		"dickHead":      {Start: 0, End: 4}, // PREFIX ignores the right edge
+		"BigDickEnergy": {Start: 3, End: 7},
+		"bigDICKenergy": {Start: 3, End: 7},
+		"fuckYou":       {Start: 0, End: 4},
+		"FuckYou":       {Start: 0, End: 4},
+		"хуйМоржовый":   {Start: 0, End: 3},
+		"ShitHappens":   {Start: 0, End: 4},
+		"assKing":       {Start: 0, End: 3},
+		"BigFuck":       {Start: 3, End: 7},
+		"bigFuckYou":    {Start: 3, End: 7},
+		"fuck1":         {Start: 0, End: 4},
+		"fuckх":         {Start: 0, End: 4},
 	} {
 		d := expectAction(t, g, nick, rule.Block)
 		if len(d.Findings) != 1 || d.Findings[0].Span != span {
 			t.Errorf("Check(%q): want one finding with span %v, got %+v", nick, span, d.Findings)
 		}
 	}
-	for _, nick := range []string{"Scunthorpe", "FUCKing", "fucking", "Fucking", "SHITty", "mefuck", "хуйня"} {
+	for _, nick := range []string{
+		"Scunthorpe", "FUCKing", "fucking", "Fucking", "SHITty", "mefuck", "хуйня",
+		"fu*king", "FU*King", "bigdick", "BIGDick",
+	} {
 		expectAction(t, g, nick, rule.None)
 	}
 }
 
+// digitLang reads some digits and symbols as Latin letters; 2, 7 and 9
+// stay digits.
+var digitLang = &normalize.Language{
+	Code: "d",
+	Views: []normalize.View{{
+		Name: "lat",
+		Map: map[rune]string{
+			'1': "i", '3': "e", '4': "a", '5': "s", '0': "o", '8': "b",
+			'@': "a", '$': "s", '!': "i", '+': "t",
+		},
+	}},
+}
+
+func digitGuard(t *testing.T) *nickguard.Guard {
+	t.Helper()
+	tok := func(p string) rule.Rule { return r(p, rule.Token, rule.Block, "profanity", "d") }
+	g, err := nickguard.New(nickguard.WithPacks(nickguard.Pack{
+		Name:     "d",
+		Language: digitLang,
+		Rules: []rule.Rule{
+			tok("ass"), tok("hui"), tok("anal"), tok("manda"), tok("fuck"), tok("shit"),
+			tok("bitch"), tok("cock"), tok("fucking"), tok("suka"), tok("pizda"),
+			tok("dick"), tok("cum"), tok("kill"), tok("nigga"),
+			r("suck", rule.Prefix, rule.Block, "profanity", "d"),
+			r("hole", rule.Suffix, rule.Block, "profanity", "d"),
+		},
+	}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return g
+}
+
+// A digit that the view reads as a letter continues the word past the edge
+// of a match only through a run of such digits that reaches a real letter
+// in the same piece. Symbol lookalikes, digits the view does not fold and
+// the word digits 2, 4 and 8 end the word. Inside a match a lookalike is a
+// letter. Case and script are compared between the nearest real letters.
+func TestCheckDigitLookalikeBoundary(t *testing.T) {
+	g := digitGuard(t)
+	for _, nick := range []string{
+		"hu1k", "m4nda1or", "c4nal", "a55et", "c1ass", "a1ass", "a$$et", "cl@ss", "c1@ss",
+		// The 5 only repeats the real s: it is trimmed from the match and,
+		// outside, a digit lookalike that reaches a letter.
+		"ass5et", "class55",
+		// A match without a real letter next to a digit is part of a number.
+		"2455", "1455", "Max19455", "Sasha2455", "User1455",
+		"Big4ss", "BIG4ss", "Bigass", "BIGass",
+		"a5ucker", "hol3s", "hole1s",
+		// Accepted losses, the price of reading "c1ass" as one word.
+		"fUck1you", "ass1a", "my4ss", "d1ck5ucker",
+	} {
+		expectAction(t, g, nick, rule.None)
+	}
+	for _, nick := range []string{
+		// Symbol lookalikes, unfolded digits and word digits end the word.
+		"fuck!you", "fuck+you", "fuck@you", "fuck12you", "c21ass", "fuck2you", "c2ass",
+		"fuck4you", "ass4ever", "cum4me", "kill4fun", "fu*k4you", "fuck8all",
+		// Runs of lookalike digits with no letter beyond read as a number.
+		"11ass", "ass1_a", "as5_hole", "a55_hole", "sh1t5", "55ass",
+		// A trailing lookalike that only repeats the last real letter is
+		// trimmed from the match; outside, the word digit 4 ends the word.
+		"suka4ever", "suka4you", "sukA4ever", "nigga4life",
+		// Matches without a real letter stand alone or next to separators.
+		"455", "_455_", "Tom_455",
+		// "a55" has a real letter; the unfolded 2 is a boundary.
+		"a552",
+		// Case through a lookalike.
+		"Big4SS", "BigASS",
+		// PREFIX "suck" and SUFFIX "hole" with lookalikes at either edge.
+		"5ucker", "1sucker", "5uck3r", "a55hol3", "hole1", "5hole", "suck1",
+	} {
+		expectAction(t, g, nick, rule.Block)
+	}
+	for nick, span := range map[string]nickguard.Span{
+		"ass1":      {Start: 0, End: 3},
+		"ass123":    {Start: 0, End: 3},
+		"1ass":      {Start: 1, End: 4},
+		"0055ass":   {Start: 4, End: 7},
+		"fuck007":   {Start: 0, End: 4},
+		"shit_4":    {Start: 0, End: 4},
+		"fuck2":     {Start: 0, End: 4},
+		"2fuck":     {Start: 1, End: 5},
+		"fuck2k":    {Start: 0, End: 4}, // 2 is not folded: a digit, a boundary
+		"sh1t":      {Start: 0, End: 4},
+		"5hit":      {Start: 0, End: 4},
+		"a55":       {Start: 0, End: 3},
+		"ass5":      {Start: 0, End: 3}, // the trimmed 5 is not in the span
+		"suka4ever": {Start: 0, End: 4},
+		"b1tch":     {Start: 0, End: 5},
+		"fuck1ng":   {Start: 0, End: 7},
+		"5uka":      {Start: 0, End: 4},
+		"p1zda":     {Start: 0, End: 5},
+		"B1gC0ck":   {Start: 3, End: 7},
+		"$h1t":      {Start: 0, End: 4},
+		"my_a55":    {Start: 3, End: 6},
+		"a55_1":     {Start: 0, End: 3},
+		"Sasha_a55": {Start: 6, End: 9},
+		"Big4SS":    {Start: 3, End: 6},
+	} {
+		d := expectAction(t, g, nick, rule.Block)
+		if len(d.Findings) != 1 || d.Findings[0].Span != span {
+			t.Errorf("Check(%q): want one finding with span %v, got %+v", nick, span, d.Findings)
+		}
+	}
+
+	// The Cyrillic stub view reads 1 as и; its lat view does not.
+	ru := guardWith(t, r("пизда", rule.Token, rule.Block, "profanity", "t"),
+		r("мудак", rule.Token, rule.Block, "abuse", "t"))
+	expectAction(t, ru, "п1зда", rule.Block)
+	expectAction(t, ru, "мудак1", rule.Block)
+	expectAction(t, ru, "1мудак", rule.Block)
+}
+
+// A digit folded in one view and not in another: each view applies its
+// own reading, and the strictest result wins.
+func TestCheckDigitLookalikePerView(t *testing.T) {
+	lang := &normalize.Language{
+		Code: "v",
+		Views: []normalize.View{
+			{Name: "fold", Map: map[rune]string{'1': "i"}},
+			{Name: "plain"},
+		},
+	}
+	g, err := nickguard.New(nickguard.WithPacks(nickguard.Pack{
+		Name:     "v",
+		Language: lang,
+		Rules: []rule.Rule{
+			r("ass", rule.Token, rule.Block, "profanity", "v"),
+			r("hui", rule.Token, rule.Block, "profanity", "v"),
+		},
+	}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	// "fold" reads c1ass as one word; in "plain" 1 is a digit and a boundary.
+	d := expectAction(t, g, "c1ass", rule.Block)
+	if len(d.Findings) != 1 || d.Findings[0].View != "plain" {
+		t.Errorf("c1ass: want one finding from the plain view, got %+v", d.Findings)
+	}
+	// Only "fold" sees hui, and there the word goes on.
+	expectAction(t, g, "hu1k", rule.None)
+	d = expectAction(t, g, "hu1", rule.Block)
+	if len(d.Findings) != 1 || d.Findings[0].View != "fold" {
+		t.Errorf("hu1: want one finding from the fold view, got %+v", d.Findings)
+	}
+}
+
+// Through a lookalike, a change of script between the nearest real letters
+// is a boundary.
+func TestCheckDigitLookalikeScript(t *testing.T) {
+	lang := &normalize.Language{
+		Code:     "c",
+		Alphabet: func(r rune) bool { return unicode.Is(unicode.Cyrillic, r) },
+		Views:    []normalize.View{{Name: "cyr", Map: map[rune]string{'1': "и"}}},
+	}
+	g, err := nickguard.New(nickguard.WithPacks(nickguard.Pack{
+		Name:     "c",
+		Language: lang,
+		Rules:    []rule.Rule{r("мудак", rule.Token, rule.Block, "abuse", "c")},
+	}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	expectAction(t, g, "мудак1abc", rule.Block) // Cyrillic, then Latin
+	expectAction(t, g, "abc1мудак", rule.Block)
+	expectAction(t, g, "мудак1ще", rule.None)  // the Cyrillic word goes on
+	expectAction(t, g, "мудак1Ще", rule.Block) // lower, then upper
+}
+
+// Long runs of lookalike digits are checked in linear time: every match in
+// "455455..." looks past a long run of digit lookalikes on both sides. The
+// limit is the one of the long masked-nickname tests (relaxed under -race).
+func TestCheckLongLookalikeRuns(t *testing.T) {
+	g := digitGuard(t)
+	ones, err := nickguard.New(nickguard.WithPacks(nickguard.Pack{
+		Name:     "d",
+		Language: digitLang,
+		Rules:    []rule.Rule{r("i", rule.Token, rule.Block, "profanity", "d")},
+	}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct {
+		g    *nickguard.Guard
+		nick string
+		want rule.Action
+	}{
+		{g, strings.Repeat("455", 33333), rule.None}, // a number
+		{g, strings.Repeat("as5", 33333), rule.None}, // lookalike inside every match
+		{ones, strings.Repeat("1", 100000), rule.Block},
+	} {
+		start := time.Now()
+		d := c.g.Check(c.nick)
+		if el := time.Since(start); el > maskedTimeLimit {
+			t.Errorf("Check of %d runes of %q... took %v, want under %v", len(c.nick), c.nick[:3], el, maskedTimeLimit)
+		}
+		if d.Action != c.want {
+			t.Errorf("Check of %q...: Action = %s, want %s", c.nick[:3], d.Action, c.want)
+		}
+	}
+	expectAction(t, g, "455", rule.Block)
+}
+
+// Allocations of Check on dcc655a, before lookalikes were read at word
+// boundaries, for nicknames whose candidates are rejected by a boundary
+// between two real letters ("class" for "ass", "HelloWorld" for "low").
+// Measured with testing.AllocsPerRun; the boundary test between real
+// letters must not add to them.
+const (
+	allocsClassBefore      = 36
+	allocsHelloWorldBefore = 38
+)
+
+func TestCheckAllocsWithoutLookalikes(t *testing.T) {
+	g := guardWith(t,
+		r("ass", rule.Token, rule.Block, "profanity", ""),
+		r("low", rule.Token, rule.Block, "profanity", ""),
+	)
+	for nick, limit := range map[string]float64{
+		"class":      allocsClassBefore,
+		"HelloWorld": allocsHelloWorldBefore,
+	} {
+		if d := g.Check(nick); d.Action != rule.None {
+			t.Fatalf("Check(%q) = %s, want NONE", nick, d.Action)
+		}
+		if got := testing.AllocsPerRun(100, func() { g.Check(nick) }); got > limit {
+			t.Errorf("Check(%q): %v allocations, want at most %v", nick, got, limit)
+		}
+	}
+}
+
+// Letters spelled out one by one, including doubled letters, still match
+// Token rules; mixed pieces do not.
 func TestCheckSpelledOutRepeats(t *testing.T) {
 	g := guardWith(t,
 		r("ass", rule.Token, rule.Block, "profanity", ""),
