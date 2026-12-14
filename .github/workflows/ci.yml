@@ -32,3 +32,26 @@ jobs:
         uses: golangci/golangci-lint-action@v8
         with:
           version: v2.15
+
+  postgres:
+    name: source/postgres (integration)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: source/postgres/integration/go.mod
+      - name: go work init
+        run: go work init . ./source/postgres
+      - name: go vet
+        working-directory: source/postgres
+        run: go vet ./...
+      - name: go test -race
+        working-directory: source/postgres
+        run: go test -race ./...
+      - name: go vet (integration)
+        working-directory: source/postgres/integration
+        run: GOWORK=off go vet -tags integration ./...
+      - name: go test -race -tags integration
+        working-directory: source/postgres/integration
+        run: GOWORK=off go test -race -tags integration ./...
