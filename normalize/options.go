@@ -14,7 +14,8 @@ type Options struct {
 	Wildcards       bool // keep '*' and '?' inside words as masked letters
 
 	// IsSeparator reports whether a rune separates words and is removed.
-	// Nil means DefaultSeparator.
+	// Nil means DefaultSeparator. It does not affect wildcard detection:
+	// a mask counts only between letters or numbers (the built-in test).
 	IsSeparator func(rune) bool
 }
 

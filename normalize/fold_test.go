@@ -246,6 +246,41 @@ func TestFoldUnicodeSteps(t *testing.T) {
 	}
 }
 
+func TestFoldCombiningMarksAreSeparators(t *testing.T) {
+	for _, in := range []string{"fu\u20ddck", "fu\u0903ck", "f\u0488uck"} {
+		got := fold(t, in, nil, nil, DefaultOptions())
+		if string(got.Runes) != "fuck" {
+			t.Errorf("%q: Runes = %q, want %q", in, string(got.Runes), "fuck")
+		}
+	}
+	// U+0488 belongs to the Cyrillic script, so the alphabet keeps it
+	// through diacritics removal; it must still be removed as a separator.
+	got := fold(t, "ху\u0488й", testRu, testCyr, DefaultOptions())
+	if string(got.Runes) != "хуй" {
+		t.Fatalf("Runes = %q, want %q", string(got.Runes), "хуй")
+	}
+	// Spacing marks are not mask neighbours.
+	mask := fold(t, "f\u0903*\u0903k", nil, nil, DefaultOptions())
+	if string(mask.Runes) != "fk" {
+		t.Fatalf("Runes = %q, want %q", string(mask.Runes), "fk")
+	}
+}
+
+func TestFoldDecomposedShortIWithoutNFKC(t *testing.T) {
+	o := DefaultOptions()
+	o.NFKC = false
+	// Without NFKC the breve stays a separate nonspacing mark and is
+	// stripped, so a decomposed "й" folds to "и"; the range covers both runes.
+	got := fold(t, "\u0438\u0306", testRu, testCyr, o)
+	if string(got.Runes) != "и" || got.Start[0] != 0 || got.End[0] != 1 {
+		t.Fatalf("Runes = %q Start = %v End = %v", string(got.Runes), got.Start, got.End)
+	}
+	// With NFKC it is composed first and kept by the alphabet.
+	if got := fold(t, "\u0438\u0306", testRu, testCyr, DefaultOptions()); string(got.Runes) != "й" {
+		t.Fatalf("with NFKC: Runes = %q, want %q", string(got.Runes), "й")
+	}
+}
+
 func TestFoldInvalidUTF8(t *testing.T) {
 	got := fold(t, "a\xffb", nil, nil, DefaultOptions())
 	if !got.Invalid {
@@ -374,12 +409,12 @@ func TestOptionsToggles(t *testing.T) {
 }
 
 func TestTables(t *testing.T) {
-	for _, r := range []rune{' ', '_', '.', '-', '*', '$', '\t', unicode.ReplacementChar} {
+	for _, r := range []rune{' ', '_', '.', '-', '*', '$', '\t', unicode.ReplacementChar, '\u0301', '\u0903', '\u20dd', '\u0488'} {
 		if !DefaultSeparator(r) {
 			t.Errorf("DefaultSeparator(%U) = false", r)
 		}
 	}
-	for _, r := range []rune{'a', 'Я', '7', '日', '\u093e'} {
+	for _, r := range []rune{'a', 'Я', '7', '日'} {
 		if DefaultSeparator(r) {
 			t.Errorf("DefaultSeparator(%U) = true", r)
 		}

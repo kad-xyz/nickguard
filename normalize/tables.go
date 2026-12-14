@@ -40,13 +40,13 @@ func IsInvisible(r rune) bool {
 }
 
 // DefaultSeparator reports whether r separates words: white space,
-// punctuation, symbols and anything else that is not a letter, a number or
-// a combining mark.
+// punctuation, symbols, combining marks of every kind (Mn, Mc, Me) and
+// anything else that is not a letter or a number.
 func DefaultSeparator(r rune) bool {
 	return !isWordRune(r)
 }
 
-// isWordRune reports whether r belongs inside a word.
+// isWordRune reports whether r belongs inside a word: a letter or a number.
 func isWordRune(r rune) bool {
-	return unicode.IsLetter(r) || unicode.IsNumber(r) || unicode.IsMark(r)
+	return unicode.IsLetter(r) || unicode.IsNumber(r)
 }
