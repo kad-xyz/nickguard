@@ -123,10 +123,11 @@ func (g *Guard) compileConfig(layers [][]rule.Rule) compile.Config {
 		packs = append(packs, cp)
 	}
 	return compile.Config{
-		Packs:   packs,
-		Layers:  layers,
-		Options: c.norm,
-		Resolve: newCategoryFilter(c.packs, c).resolve,
+		Packs:    packs,
+		Layers:   layers,
+		Options:  c.norm,
+		Resolve:  newCategoryFilter(c.packs, c).resolve,
+		Skeleton: SkeletonV1,
 	}
 }
 
@@ -151,6 +152,7 @@ func (g *Guard) Check(nick string) Decision {
 	findings := make([]Finding, 0, len(matches))
 	for _, m := range matches {
 		r := m.Entry.Rule
+		pack, view := set.ViewName(m)
 		findings = append(findings, Finding{
 			Code:     codeRuleMatch,
 			Action:   m.Entry.Action,
@@ -158,8 +160,8 @@ func (g *Guard) Check(nick string) Decision {
 			Severity: r.Severity,
 			Rule:     r,
 			Span:     Span{Start: m.Span.Start, End: m.Span.End},
-			View:     set.Views[m.View].Name,
-			Pack:     set.Views[m.View].Pack,
+			View:     view,
+			Pack:     pack,
 		})
 	}
 	for _, c := range g.cfg.checks {

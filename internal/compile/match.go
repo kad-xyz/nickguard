@@ -70,6 +70,7 @@ func (s *Set) Match(texts []normalize.Text) []Match {
 		})
 	}
 	found, allows = s.matchMasked(texts, found, allows)
+	found = s.matchSkeleton(texts, found)
 	return dedup(allowed(found, allows))
 }
 

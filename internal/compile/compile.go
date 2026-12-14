@@ -70,6 +70,12 @@ type Config struct {
 	// the rule is enabled at all. Nil keeps every rule with its own action.
 	// Allow rules are never passed to Resolve.
 	Resolve func(r *rule.Rule) (rule.Action, bool)
+	// Skeleton returns the lookalike key of a string. When set, Reserved
+	// rules also match a nickname whose whole key equals the key of their
+	// pattern. Such a match carries the rule's effective action (after
+	// Resolve) and the view index -1. Nicknames longer than
+	// SkeletonMaxRunes runes are not compared by key. Nil disables this.
+	Skeleton func(string) string
 }
 
 // Entry is a rule compiled into one view.
@@ -103,6 +109,8 @@ type Set struct {
 	Options normalize.Options
 	Views   []View
 	Rules   []rule.Rule
+
+	skeleton *skeletonIndex // nil when no rule is compared by lookalike key
 }
 
 // kept is a rule that survived merging and validation.
@@ -213,6 +221,7 @@ func Build(c Config) (*Set, []Warning) {
 	for vi := range s.Views {
 		s.Views[vi].index()
 	}
+	s.buildSkeleton(c.Skeleton, list)
 	return s, warns
 }
 
