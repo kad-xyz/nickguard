@@ -1,0 +1,7 @@
+name;group;default;description
+profanity;offensive;true;Russian obscene words (mat) and vulgarities
+abuse;offensive;true;Insults and abusive words aimed at a person
+sexual;offensive;true;Sexual terms and explicit references
+hate_ethnic;hate;true;Ethnic and national slurs
+hate_lgbt;hate;true;Slurs against LGBT people
+impersonation;identity;true;Generic service and staff names that a user could use to pose as the platform

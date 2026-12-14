@@ -1,0 +1,47 @@
+pattern;action;match;category;locale;source;source_url;attribution;severity
+жид;BLOCK;TOKEN;hate_ethnic;ru;NICKGUARD;;;3
+жидовка;BLOCK;TOKEN;hate_ethnic;ru;NICKGUARD;;;3
+жидовский;BLOCK;TOKEN;hate_ethnic;ru;NICKGUARD;;;3
+жидомасон;BLOCK;TOKEN;hate_ethnic;ru;NICKGUARD;;;3
+жиды;BLOCK;TOKEN;hate_ethnic;ru;NICKGUARD;;;3
+жидяра;BLOCK;TOKEN;hate_ethnic;ru;NICKGUARD;;;3
+захачивать;BLOCK;TOKEN;hate_ethnic;ru;DJANTIMAT;https://github.com/PixxxeL/djantimat/blob/c6aa6540ff01bf643ec39cad7fdeec3c2cd560fc/djantimat/fixtures/initial_data.json;djantimat, Copyright (c) 2021 Ivan, MIT License;3
+захачиваться;BLOCK;TOKEN;hate_ethnic;ru;DJANTIMAT;https://github.com/PixxxeL/djantimat/blob/c6aa6540ff01bf643ec39cad7fdeec3c2cd560fc/djantimat/fixtures/initial_data.json;djantimat, Copyright (c) 2021 Ivan, MIT License;3
+кацап;BLOCK;TOKEN;hate_ethnic;ru;NICKGUARD;;;2
+негритос;BLOCK;TOKEN;hate_ethnic;ru;NICKGUARD;;;3
+ниггер;BLOCK;TOKEN;hate_ethnic;ru;NICKGUARD;;;3
+пиндос;BLOCK;TOKEN;hate_ethnic;ru;NICKGUARD;;;2
+узкоглазый;BLOCK;TOKEN;hate_ethnic;ru;NICKGUARD;;;2
+хач;BLOCK;TOKEN;hate_ethnic;ru;NICKGUARD;;;3
+хачьё;BLOCK;TOKEN;hate_ethnic;ru;NICKGUARD;;;3
+цыганва;BLOCK;TOKEN;hate_ethnic;ru;NICKGUARD;;;2
+черножопый;BLOCK;TOKEN;hate_ethnic;ru;LDNOOBW;https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words/blob/5faf2ba42d7b1c0977169ec3611df25a3c08eb13/ru;List of Dirty, Naughty, Obscene, and Otherwise Bad Words (ru) by Shutterstock, Inc. and contributors, CC BY 4.0, adapted;3
+чернозадый;BLOCK;TOKEN;hate_ethnic;ru;NICKGUARD;;;3
+черномазый;BLOCK;TOKEN;hate_ethnic;ru;NICKGUARD;;;3
+чурка;BLOCK;TOKEN;hate_ethnic;ru;NICKGUARD;;;2
+чурки;BLOCK;TOKEN;hate_ethnic;ru;NICKGUARD;;;2
+чучмек;BLOCK;TOKEN;hate_ethnic;ru;NICKGUARD;;;3
+америкос;REVIEW;TOKEN;hate_ethnic;ru;NICKGUARD;;;1
+бульбаш;REVIEW;TOKEN;hate_ethnic;ru;NICKGUARD;;;1
+москаль;REVIEW;TOKEN;hate_ethnic;ru;NICKGUARD;;;1
+хачик;REVIEW;TOKEN;hate_ethnic;ru;NICKGUARD;;;2
+хохлы;REVIEW;TOKEN;hate_ethnic;ru;NICKGUARD;;;1
+хохол;REVIEW;TOKEN;hate_ethnic;ru;LDNOOBW;https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words/blob/5faf2ba42d7b1c0977169ec3611df25a3c08eb13/ru;List of Dirty, Naughty, Obscene, and Otherwise Bad Words (ru) by Shutterstock, Inc. and contributors, CC BY 4.0, adapted;1
+pidargnoinyj;BLOCK;TOKEN;hate_lgbt;ru;LDNOOBW;https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words/blob/5faf2ba42d7b1c0977169ec3611df25a3c08eb13/ru;List of Dirty, Naughty, Obscene, and Otherwise Bad Words (ru) by Shutterstock, Inc. and contributors, CC BY 4.0, adapted;3
+гомик;BLOCK;TOKEN;hate_lgbt;ru;DJANTIMAT;https://github.com/PixxxeL/djantimat/blob/c6aa6540ff01bf643ec39cad7fdeec3c2cd560fc/djantimat/fixtures/initial_data.json;djantimat, Copyright (c) 2021 Ivan, MIT License;2
+гомосек;BLOCK;TOKEN;hate_lgbt;ru;NICKGUARD;;;2
+гомосятина;BLOCK;TOKEN;hate_lgbt;ru;NICKGUARD;;;2
+лесбуха;BLOCK;TOKEN;hate_lgbt;ru;NICKGUARD;;;2
+опедерастить;BLOCK;TOKEN;hate_lgbt;ru;DJANTIMAT;https://github.com/PixxxeL/djantimat/blob/c6aa6540ff01bf643ec39cad7fdeec3c2cd560fc/djantimat/fixtures/initial_data.json;djantimat, Copyright (c) 2021 Ivan, MIT License;3
+педераст;BLOCK;TOKEN;hate_lgbt;ru;DJANTIMAT;https://github.com/PixxxeL/djantimat/blob/c6aa6540ff01bf643ec39cad7fdeec3c2cd560fc/djantimat/fixtures/initial_data.json;djantimat, Copyright (c) 2021 Ivan, MIT License;2
+педерастина;BLOCK;TOKEN;hate_lgbt;ru;DJANTIMAT;https://github.com/PixxxeL/djantimat/blob/c6aa6540ff01bf643ec39cad7fdeec3c2cd560fc/djantimat/fixtures/initial_data.json;djantimat, Copyright (c) 2021 Ivan, MIT License;3
+педерастический;BLOCK;TOKEN;hate_lgbt;ru;DJANTIMAT;https://github.com/PixxxeL/djantimat/blob/c6aa6540ff01bf643ec39cad7fdeec3c2cd560fc/djantimat/fixtures/initial_data.json;djantimat, Copyright (c) 2021 Ivan, MIT License;3
+педерастия;BLOCK;TOKEN;hate_lgbt;ru;DJANTIMAT;https://github.com/PixxxeL/djantimat/blob/c6aa6540ff01bf643ec39cad7fdeec3c2cd560fc/djantimat/fixtures/initial_data.json;djantimat, Copyright (c) 2021 Ivan, MIT License;3
+педермота;BLOCK;TOKEN;hate_lgbt;ru;DJANTIMAT;https://github.com/PixxxeL/djantimat/blob/c6aa6540ff01bf643ec39cad7fdeec3c2cd560fc/djantimat/fixtures/initial_data.json;djantimat, Copyright (c) 2021 Ivan, MIT License;3
+педик;BLOCK;TOKEN;hate_lgbt;ru;LDNOOBW;https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words/blob/5faf2ba42d7b1c0977169ec3611df25a3c08eb13/ru;List of Dirty, Naughty, Obscene, and Otherwise Bad Words (ru) by Shutterstock, Inc. and contributors, CC BY 4.0, adapted;2
+педрила;BLOCK;TOKEN;hate_lgbt;ru;NICKGUARD;;;3
+пидар;BLOCK;TOKEN;hate_lgbt;ru;NICKGUARD;;;3
+пидарас;BLOCK;TOKEN;hate_lgbt;ru;NICKGUARD;;;3
+пидор;BLOCK;CONTAINS;hate_lgbt;ru;NICKGUARD;;;3
+пидр;BLOCK;TOKEN;hate_lgbt;ru;NICKGUARD;;;3
+пидрила;BLOCK;TOKEN;hate_lgbt;ru;NICKGUARD;;;3
