@@ -41,8 +41,9 @@ type state struct {
 
 // Guard checks nicknames. It is safe for concurrent use.
 type Guard struct {
-	cfg   config
-	state atomic.Pointer[state]
+	cfg    config
+	state  atomic.Pointer[state]
+	reload reloader
 }
 
 // New builds a Guard from the options. It does no I/O.
@@ -57,8 +58,9 @@ func New(opts ...Option) (*Guard, error) {
 		return nil, err
 	}
 	g := &Guard{cfg: cfg}
-	set, _ := compile.Build(g.compileConfig(g.packLayers()))
-	g.state.Store(&state{set: set})
+	if err := g.setup(); err != nil {
+		return nil, err
+	}
 	return g, nil
 }
 

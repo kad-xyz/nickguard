@@ -2,6 +2,7 @@ package nickguard
 
 import (
 	"fmt"
+	"time"
 
 	"github.com/kad-xyz/nickguard/normalize"
 	"github.com/kad-xyz/nickguard/rule"
@@ -25,6 +26,10 @@ type config struct {
 	checks      []Check
 	policies    map[viewKey]ViewPolicy
 	errs        []error
+
+	sources      []Source
+	onReload     func(ReloadInfo)
+	pollInterval time.Duration
 }
 
 // WithPacks adds language packs. Their rules form the first rule layers,
@@ -97,6 +102,38 @@ func WithViewPolicy(pack, view string, p ViewPolicy) Option {
 			c.policies = make(map[viewKey]ViewPolicy)
 		}
 		c.policies[viewKey{pack, view}] = p
+	}
+}
+
+// WithSources adds rule sources. Their rules form layers after the pack
+// rules, in the order given. New does not read them: the first Reload does.
+func WithSources(s ...Source) Option {
+	return func(c *config) {
+		for _, x := range s {
+			if x != nil {
+				c.sources = append(c.sources, x)
+			}
+		}
+	}
+}
+
+// WithOnReload sets a handler that receives the result of building the
+// rule set: once from New, with the pack rules only, and then after every
+// Reload. Calls are never concurrent and come in the order of the reloads.
+// The handler runs while the reload lock is held, so it must not call
+// Reload itself.
+func WithOnReload(fn func(ReloadInfo)) Option {
+	return func(c *config) { c.onReload = fn }
+}
+
+// WithPollInterval sets how often Run polls sources that do not implement
+// Poller or whose PollInterval is not positive. The default is 30 seconds.
+// Non-positive values are ignored.
+func WithPollInterval(d time.Duration) Option {
+	return func(c *config) {
+		if d > 0 {
+			c.pollInterval = d
+		}
 	}
 }
 

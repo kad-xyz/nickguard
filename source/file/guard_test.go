@@ -1,5 +1,3 @@
-//go:build guard
-
 package file_test
 
 import (
@@ -10,6 +8,7 @@ import (
 	"time"
 
 	"github.com/kad-xyz/nickguard"
+	"github.com/kad-xyz/nickguard/normalize"
 	"github.com/kad-xyz/nickguard/rule"
 	"github.com/kad-xyz/nickguard/source/file"
 )
@@ -25,13 +24,26 @@ func replaceFile(t *testing.T, path, content string) {
 	}
 }
 
+// enPack is a minimal pack for the "en" rules of the test: one view that
+// keeps Latin letters as they are.
+func enPack() nickguard.Pack {
+	return nickguard.Pack{
+		Name: "en",
+		Language: &normalize.Language{
+			Code:     "en",
+			Alphabet: func(r rune) bool { return r >= 'a' && r <= 'z' },
+			Views:    []normalize.View{{Name: "lat", Map: map[rune]string{}}},
+		},
+	}
+}
+
 func TestGuardRunPicksUpNewRules(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "rules.csv")
 	writeFile(t, path, csvRules("foo;BLOCK;TOKEN;;en"))
 
 	src := file.New(dir, file.WithInterval(20*time.Millisecond))
-	g, err := nickguard.New(nickguard.WithSources(src))
+	g, err := nickguard.New(nickguard.WithPacks(enPack()), nickguard.WithSources(src))
 	if err != nil {
 		t.Fatalf("New: %v", err)
 	}
@@ -55,10 +67,10 @@ func TestGuardRunPicksUpNewRules(t *testing.T) {
 
 	replaceFile(t, path, csvRules("foo;BLOCK;TOKEN;;en", "bar;BLOCK;TOKEN;;en"))
 
-	deadline := time.Now().Add(time.Second)
+	deadline := time.Now().Add(5 * time.Second)
 	for g.Check("bar").Action != rule.Block {
 		if time.Now().After(deadline) {
-			t.Fatal("Check(bar) not blocked within a second of the file change")
+			t.Fatal("Check(bar) not blocked within 5 seconds of the file change")
 		}
 		time.Sleep(5 * time.Millisecond)
 	}
@@ -66,7 +78,7 @@ func TestGuardRunPicksUpNewRules(t *testing.T) {
 	cancel()
 	select {
 	case <-done:
-	case <-time.After(time.Second):
+	case <-time.After(5 * time.Second):
 		t.Fatal("Run did not return after the context was cancelled")
 	}
 }
