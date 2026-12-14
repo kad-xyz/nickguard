@@ -1,0 +1,172 @@
+package rule
+
+import "testing"
+
+func TestParseAction(t *testing.T) {
+	tests := []struct {
+		in   string
+		want Action
+	}{
+		{"block", Block},
+		{"BLOCK", Block},
+		{" Block ", Block},
+		{"review", Review},
+		{"REVIEW", Review},
+		{" Review ", Review},
+		{"reserved", Reserved},
+		{"RESERVED", Reserved},
+		{" Reserved ", Reserved},
+		{"allow", Allow},
+		{"ALLOW", Allow},
+		{" Allow ", Allow},
+		{"off", Off},
+		{"OFF", Off},
+		{" Off ", Off},
+		{"candidate", Candidate},
+		{"CANDIDATE", Candidate},
+		{" Candidate ", Candidate},
+	}
+	for _, tt := range tests {
+		got, err := ParseAction(tt.in)
+		if err != nil {
+			t.Errorf("ParseAction(%q) error: %v", tt.in, err)
+			continue
+		}
+		if got != tt.want {
+			t.Errorf("ParseAction(%q) = %v, want %v", tt.in, got, tt.want)
+		}
+	}
+}
+
+func TestParseActionInvalid(t *testing.T) {
+	for _, in := range []string{"x", "", "none", "blocked"} {
+		if got, err := ParseAction(in); err == nil {
+			t.Errorf("ParseAction(%q) = %v, want error", in, got)
+		}
+	}
+}
+
+func TestActionString(t *testing.T) {
+	tests := []struct {
+		a    Action
+		want string
+	}{
+		{None, "NONE"},
+		{Review, "REVIEW"},
+		{Reserved, "RESERVED"},
+		{Block, "BLOCK"},
+		{Allow, "ALLOW"},
+		{Off, "OFF"},
+		{Candidate, "CANDIDATE"},
+		{Action(200), "Action(200)"},
+	}
+	for _, tt := range tests {
+		if got := tt.a.String(); got != tt.want {
+			t.Errorf("Action(%d).String() = %q, want %q", uint8(tt.a), got, tt.want)
+		}
+	}
+}
+
+func TestActionDecides(t *testing.T) {
+	want := map[Action]bool{
+		None: false, Review: true, Reserved: true, Block: true,
+		Allow: false, Off: false, Candidate: false, Action(200): false,
+	}
+	for a, w := range want {
+		if got := a.Decides(); got != w {
+			t.Errorf("%v.Decides() = %v, want %v", a, got, w)
+		}
+	}
+}
+
+func TestStricter(t *testing.T) {
+	tests := []struct {
+		a, b, want Action
+	}{
+		{Review, Block, Block},
+		{Block, Review, Block},
+		{Reserved, Review, Reserved},
+		{Review, Reserved, Reserved},
+		{None, Review, Review},
+		{Review, None, Review},
+		{Reserved, Block, Block},
+		{None, None, None},
+		{Block, Block, Block},
+	}
+	for _, tt := range tests {
+		if got := Stricter(tt.a, tt.b); got != tt.want {
+			t.Errorf("Stricter(%v, %v) = %v, want %v", tt.a, tt.b, got, tt.want)
+		}
+	}
+}
+
+func TestParseMatchMode(t *testing.T) {
+	tests := []struct {
+		in   string
+		want MatchMode
+	}{
+		{"exact", Exact},
+		{"EXACT", Exact},
+		{" Exact ", Exact},
+		{"token", Token},
+		{"TOKEN", Token},
+		{" Token ", Token},
+		{"prefix", Prefix},
+		{"PREFIX", Prefix},
+		{" Prefix ", Prefix},
+		{"suffix", Suffix},
+		{"SUFFIX", Suffix},
+		{" Suffix ", Suffix},
+		{"contains", Contains},
+		{"CONTAINS", Contains},
+		{" Contains ", Contains},
+	}
+	for _, tt := range tests {
+		got, err := ParseMatchMode(tt.in)
+		if err != nil {
+			t.Errorf("ParseMatchMode(%q) error: %v", tt.in, err)
+			continue
+		}
+		if got != tt.want {
+			t.Errorf("ParseMatchMode(%q) = %v, want %v", tt.in, got, tt.want)
+		}
+		if s := got.String(); s != tt.want.String() {
+			t.Errorf("String() = %q", s)
+		}
+	}
+}
+
+func TestParseMatchModeInvalid(t *testing.T) {
+	for _, in := range []string{"x", "", "word"} {
+		if got, err := ParseMatchMode(in); err == nil {
+			t.Errorf("ParseMatchMode(%q) = %v, want error", in, got)
+		}
+	}
+}
+
+func TestMatchModeString(t *testing.T) {
+	tests := []struct {
+		m    MatchMode
+		want string
+	}{
+		{Exact, "EXACT"},
+		{Token, "TOKEN"},
+		{Prefix, "PREFIX"},
+		{Suffix, "SUFFIX"},
+		{Contains, "CONTAINS"},
+		{MatchMode(0), "MatchMode(0)"},
+	}
+	for _, tt := range tests {
+		if got := tt.m.String(); got != tt.want {
+			t.Errorf("MatchMode(%d).String() = %q, want %q", uint8(tt.m), got, tt.want)
+		}
+	}
+}
+
+func TestRuleKey(t *testing.T) {
+	r := Rule{Pattern: "ass", Locale: "en", Match: Token, Action: Block, Category: "profanity"}
+	want := Key{Locale: "en", Pattern: "ass", Match: Token}
+	if got := r.Key(); got != want {
+		t.Errorf("Key() = %+v, want %+v", got, want)
+	}
+}

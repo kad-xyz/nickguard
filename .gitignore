@@ -1,0 +1,15 @@
+# Go workspace (local only)
+go.work
+go.work.sum
+
+# Build output
+/nickguard
+/dist/
+*.test
+*.out
+coverage.*
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
