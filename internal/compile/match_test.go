@@ -49,16 +49,18 @@ func TestIsBoundary(t *testing.T) {
 		{"a1", 0, 1, true},  // letter inside, digit outside
 		{"1a", 1, 0, true},  // letter inside, digit outside
 		{"a1", 1, 0, true},  // digit inside, letter outside
-		{"gD", 1, 0, true},  // lower outside, upper inside
-		{"Dg", 1, 0, false}, // upper outside, lower inside
-		{"Dg", 0, 1, true},  // lower outside, upper inside (right edge)
+		{"gD", 1, 0, true},  // left edge: lower before upper
+		{"Dg", 1, 0, false}, // left edge: upper before lower
+		{"gD", 0, 1, true},  // right edge: lower before upper
+		{"Dg", 0, 1, false}, // right edge: upper before lower
 		{"rх", 1, 0, true},  // Latin outside, Cyrillic inside
 		{"хr", 0, 1, true},  // Cyrillic inside, Latin outside
 		{"ab", 1, 0, false}, // same script, same case
 		{"АБ", 1, 0, false}, // both upper
 		{"12", 1, 0, false}, // both digits
 		{"a", 0, 5, true},   // out of range
-		{"кЪ", 0, 1, false}, // upper outside is not a boundary
+		{"кЪ", 0, 1, true},  // right edge: lower before upper (Cyrillic)
+		{"Кь", 0, 1, false}, // right edge: upper before lower (Cyrillic)
 	}
 	for _, tt := range tests {
 		got := isBoundary([]rune(tt.s), tt.inside, tt.outside)

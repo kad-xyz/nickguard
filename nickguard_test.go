@@ -128,6 +128,37 @@ func guardWith(t *testing.T, rules ...rule.Rule) *nickguard.Guard {
 
 // Letters spelled out one by one, including doubled letters, still match
 // Token rules; mixed pieces do not.
+// A lower-case letter followed by an upper-case one is a word boundary on
+// either edge of a match; upper followed by lower is not.
+func TestCheckCaseBoundary(t *testing.T) {
+	g := guardWith(t,
+		r("fuck", rule.Token, rule.Block, "profanity", ""),
+		r("хуй", rule.Token, rule.Block, "profanity", "t"),
+		r("shit", rule.Token, rule.Block, "profanity", ""),
+		r("cunt", rule.Token, rule.Block, "profanity", ""),
+		r("ass", rule.Suffix, rule.Block, "profanity", ""),
+	)
+	for nick, span := range map[string]nickguard.Span{
+		"fuckYou":     {Start: 0, End: 4},
+		"FuckYou":     {Start: 0, End: 4},
+		"хуйМоржовый": {Start: 0, End: 3},
+		"ShitHappens": {Start: 0, End: 4},
+		"assKing":     {Start: 0, End: 3},
+		"BigFuck":     {Start: 3, End: 7},
+		"bigFuckYou":  {Start: 3, End: 7},
+		"fuck1":       {Start: 0, End: 4},
+		"fuckх":       {Start: 0, End: 4},
+	} {
+		d := expectAction(t, g, nick, rule.Block)
+		if len(d.Findings) != 1 || d.Findings[0].Span != span {
+			t.Errorf("Check(%q): want one finding with span %v, got %+v", nick, span, d.Findings)
+		}
+	}
+	for _, nick := range []string{"Scunthorpe", "FUCKing", "fucking", "Fucking", "SHITty", "mefuck", "хуйня"} {
+		expectAction(t, g, nick, rule.None)
+	}
+}
+
 func TestCheckSpelledOutRepeats(t *testing.T) {
 	g := guardWith(t,
 		r("ass", rule.Token, rule.Block, "profanity", ""),

@@ -230,8 +230,9 @@ func (s *Set) after(orig []rune, i int) int {
 // runes at inside (the edge rune of an occurrence) and outside (its
 // neighbour beyond the occurrence). It is a boundary when outside is past
 // either end of the nickname or is not a letter or number, when one is a
-// letter and the other a number, when outside is lower case and inside
-// upper case, or when both are letters of different scripts.
+// letter and the other a number, when the earlier of the two in the
+// nickname is lower case and the later upper case (on either edge), or
+// when both are letters of different scripts.
 func isBoundary(orig []rune, inside, outside int) bool {
 	if outside < 0 || outside >= len(orig) || inside < 0 || inside >= len(orig) {
 		return true
@@ -246,7 +247,11 @@ func isBoundary(orig []rune, inside, outside int) bool {
 		return true
 	}
 	if inL && outL {
-		if unicode.IsLower(out) && unicode.IsUpper(in) {
+		first, second := out, in // left edge: outside comes first
+		if outside > inside {
+			first, second = in, out
+		}
+		if unicode.IsLower(first) && unicode.IsUpper(second) {
 			return true
 		}
 		if script(in) != script(out) {
