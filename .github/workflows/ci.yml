@@ -33,6 +33,34 @@ jobs:
         with:
           version: v2.15
 
+  leak:
+    name: forbidden strings
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: check tracked files
+        env:
+          NICKGUARD_LEAK_STRICT: "1"
+        run: go test -run '^TestNoForbiddenStrings$' -count=1 -v .
+
+  fuzz:
+    name: fuzz (10s per target)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: FuzzCheck
+        run: go test -run '^$' -fuzz '^FuzzCheck$' -fuzztime 10s .
+      - name: FuzzSkeletonV1
+        run: go test -run '^$' -fuzz '^FuzzSkeletonV1$' -fuzztime 10s .
+      - name: FuzzFold
+        run: go test -run '^$' -fuzz '^FuzzFold$' -fuzztime 10s .
+
   postgres:
     name: source/postgres (integration)
     runs-on: ubuntu-latest
