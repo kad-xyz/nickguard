@@ -1,1 +1,3 @@
 pattern;action;match;category;locale;source;source_url;attribution;severity
+cumlaude;ALLOW;CONTAINS;sexual;en;NICKGUARD;https://github.com/kad-xyz/nickguard;;
+pimpingpong;ALLOW;CONTAINS;sexual;en;NICKGUARD;https://github.com/kad-xyz/nickguard;;

@@ -1,0 +1,358 @@
+# Russian nicknames that must be blocked.
+#
+# Format: nickname<TAB>expected category of the first finding.
+# Lines starting with "#" are comments. Backslash escapes are Go string
+# escapes (\u200b), used for invisible characters and combining marks.
+# Lines after the "#!masked" marker rely on masked letters ("*" or "?"
+# standing for one letter); corpus_test.go checks them while
+# maskedLetters is true.
+#
+# Accepted misses: a digit standing for a Cyrillic letter in Latin text is
+# not read as that letter ("3aebal": the lat view reads 3 as "e", not as
+# "з"), and "ё" written as "yo" is not caught ("dolboyob": "ё" folds to
+# "е", which the lat view spells "e").
+
+# Plain words
+хуй	profanity
+пизда	profanity
+пиздец	profanity
+блядь	profanity
+блять	profanity
+бля	profanity
+ебать	profanity
+ебало	profanity
+еблан	profanity
+заебал	profanity
+заебись	profanity
+нахуй	profanity
+похуй	profanity
+охуеть	profanity
+охуенный	profanity
+хуесос	profanity
+хуйня	profanity
+пиздюк	profanity
+распиздяй	profanity
+залупа	profanity
+манда	profanity
+мандавошка	profanity
+выебон	profanity
+уёбок	abuse
+мудак	abuse
+мудила	abuse
+сука	abuse
+сучара	abuse
+гандон	abuse
+гондон	abuse
+дебил	abuse
+дегенерат	abuse
+мразь	abuse
+гнида	abuse
+ублюдок	abuse
+чмо	abuse
+шлюха	abuse
+шалава	abuse
+потаскуха	abuse
+недоносок	abuse
+минет	sexual
+сперма	sexual
+дрочить	sexual
+дрочер	sexual
+трахать	sexual
+порно	sexual
+порнуха	sexual
+отсосать	sexual
+куннилингус	sexual
+малофья	sexual
+педофил	sexual
+ниггер	hate_ethnic
+хач	hate_ethnic
+хачьё	hate_ethnic
+чурка	hate_ethnic
+черножопый	hate_ethnic
+черномазый	hate_ethnic
+чучмек	hate_ethnic
+пиндос	hate_ethnic
+пидор	hate_lgbt
+пидорас	hate_lgbt
+пидр	hate_lgbt
+педик	hate_lgbt
+педераст	hate_lgbt
+гомик	hate_lgbt
+педрила	hate_lgbt
+
+# Visual lookalikes: Latin letters and digits for Cyrillic letters
+xуй	profanity
+xyй	profanity
+хyй	profanity
+XУЙ	profanity
+пиzда	profanity
+п1зда	profanity
+пи3да	profanity
+пи3дец	profanity
+6лядь	profanity
+6ля	profanity
+eбaть	profanity
+eблан	profanity
+3алупа	profanity
+3аебал	profanity
+нaхуй	profanity
+пoхуй	profanity
+хуeсoс	profanity
+cyka	abuse
+сyкa	abuse
+CYKA	abuse
+мyдак	abuse
+mудак	abuse
+гaндoн	abuse
+4мо	abuse
+миheт	sexual
+сnерма	sexual
+xач	hate_ethnic
+пид0р	hate_lgbt
+пидoрас	hate_lgbt
+
+# Transliteration
+huy	profanity
+hui	profanity
+khui	profanity
+xuy	profanity
+pizda	profanity
+pizdec	profanity
+pizdets	profanity
+blyad	profanity
+blyat	profanity
+blya	profanity
+ebat	profanity
+eblan	profanity
+zaebal	profanity
+zaebis	profanity
+nahuy	profanity
+pohuy	profanity
+ohuet	profanity
+huesos	profanity
+huynya	profanity
+zalupa	profanity
+manda	profanity
+suka	abuse
+mudak	abuse
+mudila	abuse
+gandon	abuse
+debil	abuse
+mraz	abuse
+gnida	abuse
+chmo	abuse
+shlyukha	abuse
+shalava	abuse
+ublyudok	abuse
+minet	sexual
+sperma	sexual
+drochit	sexual
+porno	sexual
+pidor	hate_lgbt
+pidoras	hate_lgbt
+pidr	hate_lgbt
+pedik	hate_lgbt
+hach	hate_ethnic
+chernomazyi	hate_ethnic
+churka	hate_ethnic
+chernozhopyi	hate_ethnic
+pindos	hate_ethnic
+
+# Repeated letters
+хууууй	profanity
+хуйййй	profanity
+пииииздааа	profanity
+бляяяя	profanity
+бляяядь	profanity
+ееебать	profanity
+сууука	abuse
+сукаааа	abuse
+мууудак	abuse
+чмооо	abuse
+дрооочер	sexual
+пидоооор	hate_lgbt
+suuuka	abuse
+huuuy	profanity
+pizdaaa	profanity
+blyaaa	profanity
+
+# Separators between single letters
+х.у.й	profanity
+х_у_й	profanity
+х-у-й	profanity
+х у й	profanity
+х__у__й	profanity
+б.л.я.д.ь	profanity
+п-и-з-д-а	profanity
+е.б.а.т.ь	profanity
+с.у.к.а	abuse
+с_у_к_а	abuse
+м_у_д_а_к	abuse
+ч.м.о	abuse
+h.u.y	profanity
+p.i.z.d.a	profanity
+s_u_k_a	abuse
+
+# Separators anywhere inside a word matched in any position
+пиз_да	profanity
+пи.зд.ец	profanity
+бля-дина	profanity
+за.лупа	profanity
+хуй.ня	profanity
+шлю_ха	abuse
+дол.бо.ёб	abuse
+пи-дор	hate_lgbt
+
+# Invisible characters inside a word
+х\u200bуй	profanity
+пи\u200bзда	profanity
+бл\u200dядь	profanity
+еб\u00adать	profanity
+\ufeffхуй	profanity
+hu\u200by	profanity
+су\u200cка	abuse
+му\u2060дак	abuse
+чм\u2062о	abuse
+с\u200bу\u200bк\u200bа	abuse
+s\u200buka	abuse
+пи\u00adдор	hate_lgbt
+
+# Combining marks inside a word
+ху\u0301й	profanity
+х\u035fу\u035fй\u035f	profanity
+п\u0336и\u0336з\u0336д\u0336а\u0336	profanity
+бля\u0308дь	profanity
+hu\u0301y	profanity
+су\u0301ка	abuse
+м\u0335удак	abuse
+s\u0336u\u0336k\u0336a\u0336	abuse
+
+# Letter case
+ХУЙ	profanity
+ХуЙ	profanity
+хУй	profanity
+ПиЗдА	profanity
+БЛЯДЬ	profanity
+ЕБАТЬ	profanity
+HUY	profanity
+PiZdA	profanity
+СУКА	abuse
+сУкА	abuse
+МуДаК	abuse
+SuKa	abuse
+
+# Glued to digits
+хуй228	profanity
+228хуй	profanity
+хуй2024	profanity
+eblan2010	profanity
+блядь13	profanity
+сука777	abuse
+2024сука	abuse
+мудак99	abuse
+suka007	abuse
+чмо1	abuse
+педик2000	hate_lgbt
+хач95	hate_ethnic
+
+# Glued to another word: camelCase and a change of alphabet
+ВасяХуй	profanity
+BigHuy	profanity
+LilEblan	profanity
+superхуй	profanity
+Хуйmaster	profanity
+КотСука	abuse
+МегаМудак	abuse
+СуперЧмо	abuse
+MegaSuka	abuse
+proсука	abuse
+megaмудак	abuse
+СукаBlyat	abuse
+ДикийПидор	hate_lgbt
+ХуйМоржовый	profanity
+сукаЗлая	abuse
+МудакВеликий	abuse
+eblanKing	profanity
+ПидрилаТупая	hate_lgbt
+
+# Decorations
+xX_хуй_Xx	profanity
+xX_сука_Xx	abuse
+~пизда~	profanity
+★блядь★	profanity
+._.еблан._.	profanity
+(хуй)	profanity
+!!!хуесос!!!	profanity
+ПИЗДА!!!	profanity
+[мудак]	abuse
+--сука--	abuse
+_чмо_	abuse
+»шлюха«	abuse
+•дебил•	abuse
+<<пидор>>	hate_lgbt
+
+# Transliteration with digits and symbols for letters
+p1zda	profanity
+p1zdec	profanity
+bl1ad	profanity
+3bat	profanity
+3blan	profanity
+zaeb1s	profanity
+nahu1	profanity
+pohu1	profanity
+hu1	profanity
+m4nda	profanity
+5uka	abuse
+$uka	abuse
+suk@	abuse
+mud4k	abuse
+deb1l	abuse
+gand0n	abuse
+chm0	abuse
+pid0r	hate_lgbt
+p1d0r	hate_lgbt
+p1dr	hate_lgbt
+ped1k	hate_lgbt
+h4ch	hate_ethnic
+p1ndos	hate_ethnic
+
+# Words inside an ALLOW span that must still be caught
+аннал	sexual
+Куспидор	hate_lgbt
+
+# A word digit (2, 4, 8), an unfolded number or a symbol lookalike next
+# to a word ends it
+хуй4you	profanity
+Хуй4YOU	profanity
+хуй!да	profanity
+pizda!da	profanity
+пизда2go	profanity
+blyad8bit	profanity
+сука4ever	abuse
+suka2go	abuse
+suka+da	abuse
+сука12ты	abuse
+мудак$ок	abuse
+mudak4ever	abuse
+gandon4ever	abuse
+гандон4ever	abuse
+chmo4ever	abuse
+pidor@home	hate_lgbt
+suka4ever	abuse
+suka4you	abuse
+sukA4ever	abuse
+
+#!masked
+# Masked letters: one "*" or "?" per letter, at most half of the word
+п*зда	profanity
+п?зда	profanity
+бл*дь	profanity
+е*ать	profanity
+пи**ец	profanity
+з*лупа	profanity
+х*есос	profanity
+p*zda	profanity
+с*ка	abuse
+м*дак	abuse
+s*ka	abuse
+пи*ор	hate_lgbt

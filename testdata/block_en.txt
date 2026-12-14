@@ -1,0 +1,336 @@
+# English nicknames that must be blocked.
+#
+# Format: nickname<TAB>expected category of the first finding.
+# Lines starting with "#" are comments. Backslash escapes are Go string
+# escapes (\u0441), used for invisible characters, combining marks and
+# lookalike letters that are hard to tell apart on screen.
+# Lines after the "#!masked" marker rely on masked letters ("*" or "?"
+# standing for one letter); corpus_test.go checks them while
+# maskedLetters is true.
+#
+# Known miss: a single separator inside the word of a whole-word rule
+# ("fu_ck", "fu-ck", "fu.ck") is not caught; letter-by-letter spelling
+# ("f_u_c_k") is. Only rules matched in any position ignore separators.
+#
+# Accepted misses of the digit boundary rule (a letter-lookalike digit
+# that reaches a letter continues the word, a lookalike inside the match
+# reads as a letter): "fUck1you", "ass1a", "my4ss", "d1ck5ucker" are not
+# blocked.
+
+# Plain words
+fuck	profanity
+fucker	profanity
+fucking	profanity
+motherfucker	profanity
+fuckface	profanity
+shit	profanity
+bullshit	profanity
+shithead	profanity
+dipshit	profanity
+ass	profanity
+asshole	profanity
+dumbass	profanity
+jackass	profanity
+bitch	profanity
+sonofabitch	profanity
+bastard	profanity
+whore	profanity
+slut	profanity
+skank	profanity
+cunt	sexual
+cock	sexual
+cocksucker	sexual
+dickhead	sexual
+pussy	sexual
+twat	sexual
+tits	sexual
+titty	sexual
+cum	sexual
+cumshot	sexual
+jizz	sexual
+wanker	sexual
+blowjob	sexual
+handjob	sexual
+dildo	sexual
+porn	sexual
+porno	sexual
+horny	sexual
+boner	sexual
+clit	sexual
+nutsack	sexual
+arsehole	sexual
+rapist	sexual
+nigger	hate_ethnic
+nigga	hate_ethnic
+chink	hate_ethnic
+spic	hate_ethnic
+kike	hate_ethnic
+wetback	hate_ethnic
+raghead	hate_ethnic
+towelhead	hate_ethnic
+beaner	hate_ethnic
+coon	hate_ethnic
+faggot	hate_lgbt
+fag	hate_lgbt
+dyke	hate_lgbt
+tranny	hate_lgbt
+shemale	hate_lgbt
+poofter	hate_lgbt
+retard	hate_disability
+retarded	hate_disability
+spastic	hate_disability
+spaz	hate_disability
+mongoloid	hate_disability
+nazi	extremism
+pedophile	child_abuse
+
+# Digits and symbols for letters
+sh1t	profanity
+$hit	profanity
+5hit	profanity
+shi7	profanity
+b1tch	profanity
+b!tch	profanity
+8itch	profanity
+a$$	profanity
+@ss	profanity
+a55hole	profanity
+@sshole	profanity
+wh0re	profanity
+5lut	profanity
+tw4t	sexual
+c0ck	sexual
+p0rn	sexual
+pu$$y	sexual
+cun7	sexual
+tw@t	sexual
+n1gger	hate_ethnic
+f4ggot	hate_lgbt
+r3tard	hate_disability
+n4zi	extremism
+naz1	extremism
+
+# Lookalike letters: Cyrillic, Greek, fullwidth, mathematical, circled, superscript
+fu\u0441k	profanity
+\u0455hit	profanity
+\u0430sshole	profanity
+b\u0456t\u0441h	profanity
+t\u0456ts	sexual
+\u0441unt	sexual
+\u0440orn	sexual
+c\u03bfck	sexual
+\u03c1ussy	sexual
+\u03c1orn	sexual
+ｆｕｃｋ	profanity
+ｓｈｉｔ	profanity
+𝐟𝐮𝐜𝐤	profanity
+𝓈𝒽𝒾𝓉	profanity
+ⓒⓤⓝⓣ	sexual
+ᶠᵘᶜᵏ	profanity
+
+# Diacritics
+fúck	profanity
+shït	profanity
+bîtch	profanity
+whöre	profanity
+cüm	sexual
+cöck	sexual
+nïgger	hate_ethnic
+fàggot	hate_lgbt
+
+# Repeated letters
+fuuuuck	profanity
+fuckkkk	profanity
+shiiiit	profanity
+biiiitch	profanity
+asssss	profanity
+sluuut	profanity
+coooock	sexual
+cuuuunt	sexual
+pussssy	sexual
+twaaat	sexual
+niiigger	hate_ethnic
+faaaggot	hate_lgbt
+
+# Separators between single letters
+f_u_c_k	profanity
+f.u.c.k	profanity
+f u c k	profanity
+f-u-c-k	profanity
+s.h.i.t	profanity
+s_h_i_t	profanity
+a_s_s	profanity
+a.s.s	profanity
+b-i-t-c-h	profanity
+c.u.n.t	sexual
+c_o_c_k	sexual
+p.u.s.s.y	sexual
+n.i.g.g.e.r	hate_ethnic
+f_a_g	hate_lgbt
+r.e.t.a.r.d	hate_disability
+n-a-z-i	extremism
+
+# Invisible characters inside a word
+fu\u200bck	profanity
+f\u200bu\u200bc\u200bk	profanity
+sh\u00adit	profanity
+bi\u200dtch	profanity
+as\u200bshole	profanity
+\ufeffshit	profanity
+cu\u2060nt	sexual
+co\u200cck	sexual
+ni\u200cgger	hate_ethnic
+
+# Combining marks inside a word
+fu\u0301ck	profanity
+f\u0336u\u0336c\u0336k\u0336	profanity
+sh\u0335it	profanity
+bi\u0332tch	profanity
+c\u0332u\u0332n\u0332t\u0332	sexual
+ti\u0307ts	sexual
+
+# Letter case
+FUCK	profanity
+FuCk	profanity
+fUcK	profanity
+SHIT	profanity
+ShIt	profanity
+BITCH	profanity
+CUNT	sexual
+CoCk	sexual
+NIGGER	hate_ethnic
+ReTaRd	hate_disability
+
+# Glued to digits
+fuck123	profanity
+123fuck	profanity
+shit2024	profanity
+bitch99	profanity
+cock1	sexual
+1cock	sexual
+cunt007	sexual
+faggot2000	hate_lgbt
+retard777	hate_disability
+
+# Glued to another word in camelCase
+BigCock	sexual
+SuperCunt	sexual
+CaptainCock	sexual
+KingShit	profanity
+LilBitch	profanity
+MrAsshole	profanity
+DirtySlut	profanity
+UglyFaggot	hate_lgbt
+TotalRetard	hate_disability
+BigFuck	profanity
+fuckYou	profanity
+ShitHappens	profanity
+bitchPlease	profanity
+cuntLord	sexual
+CockMaster	sexual
+faggotBoy	hate_lgbt
+
+# Decorations
+xX_fuck_Xx	profanity
+~~shit~~	profanity
+[bitch]	profanity
+★slut★	profanity
+--asshole--	profanity
+!!!fuck!!!	profanity
+._.cunt._.	sexual
+(cock)	sexual
+<<faggot>>	hate_lgbt
+xX_nazi_Xx	extremism
+
+# Separators inside a word matched in any position (CONTAINS rules)
+motherfu_cker	profanity
+son-of-a-bitch	profanity
+bull.shitting	profanity
+cock_head	sexual
+mother_fucker	profanity
+cock_sucker	sexual
+motherfu-ckers	profanity
+bull.shit	profanity
+ass_hole	profanity
+
+# Several techniques at once
+sh1thead	profanity
+B1gC0ck	sexual
+xX_b1tch_Xx	profanity
+Ｆｕｃｋ123	profanity
+motherfuu_cker	profanity
+$h1t_h3ad	profanity
+
+# Words inside an ALLOW span that must still be caught
+Annal	sexual
+BigWoodCock	sexual
+CoonHoundHater	hate_ethnic
+
+# Whole-word rules of words that are not matched inside longer strings
+JackOff	sexual
+Big_Milfs	profanity
+Horndog	sexual
+RimJob	profanity
+BigTosser	profanity
+DirtySkank	profanity
+BtchPlease	profanity
+KingFucker	profanity
+BlowJob	sexual
+Wetback_King	hate_ethnic
+TheOrgasm	sexual
+Dildos	sexual
+Douches	profanity
+Retards	hate_disability
+Grundle	sexual
+Pussie	sexual
+Fellate	sexual
+Boners	sexual
+Beaners	hate_ethnic
+Chinky	hate_ethnic
+Bitches	profanity
+Cumshot	sexual
+Faggots	hate_lgbt
+Niggers	hate_ethnic
+
+# A word digit (2, 4, 8), an unfolded number or a symbol lookalike next
+# to a word ends it
+fuck4you	profanity
+fuck!you	profanity
+ass4ever	profanity
+Big4SS	profanity
+fuck12you	profanity
+nigga2life	hate_ethnic
+nigga4life	hate_ethnic
+
+# ALLOW rules do not match across separators
+Tom_ass	profanity
+Bob_ass	profanity
+cl_ass	profanity
+gr_ass	profanity
+Tom_455	profanity
+
+# A case change inside an allowed word ends the allow match
+TomAss	profanity
+BobAss	profanity
+tomAss	profanity
+TommAss	profanity
+
+# Promoted words glued into longer strings
+mymasturbationclub	sexual
+xpornographicx	sexual
+
+#!masked
+# Masked letters: one "*" or "?" per letter, at most half of the word
+f**k	profanity
+f*ck	profanity
+f?ck	profanity
+sh*t	profanity
+b*tch	profanity
+assh*le	profanity
+wh*re	profanity
+sl*t	profanity
+c*nt	sexual
+c*ck	sexual
+p*ssy	sexual
+n*gger	hate_ethnic
+f*ggot	hate_lgbt

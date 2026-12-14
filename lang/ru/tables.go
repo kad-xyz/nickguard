@@ -50,9 +50,10 @@ var cyrMap = map[rune]string{
 	'@': "а",
 }
 
-// latMap transliterates Cyrillic into Latin and merges the Latin letters
-// that stand for the same sound: {h, x}, {i, y, j}, {v, w}. The letter "ё"
-// is already folded to "е" by the language.
+// latMap transliterates Cyrillic into Latin, merges the Latin letters that
+// stand for the same sound: {h, x}, {i, y, j}, {v, w}, and folds digits and
+// symbols that stand for Latin letters. The letter "ё" is already folded to
+// "е" by the language.
 var latMap = map[rune]string{
 	'а': "a",
 	'б': "b",
@@ -90,6 +91,15 @@ var latMap = map[rune]string{
 	'y': "i",
 	'j': "i",
 	'w': "v",
+	// Digits and symbols for Latin letters, the same as in the English lat
+	// view (lang/en/tables.go): "p1zda", "pid0r", "mud4k".
+	'4': "a", '@': "a",
+	'3': "e",
+	'1': "i", '!': "i",
+	'0': "o",
+	'5': "s", '$': "s",
+	'7': "t", '+': "t",
+	'8': "b",
 }
 
 // latDigraphs merges the remaining Latin spellings: "kh" with "h", "ph"

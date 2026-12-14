@@ -74,8 +74,9 @@ func fakeTables() tables {
 			"turd": {"profanity", 1},
 			"jerk": {"abuse", 2},
 		},
-		review: map[string]string{"dick": "a name"},
-		drop:   map[string]string{"muppet": "a brand", "tysongay": "a name"},
+		review:  map[string]string{"dick": "a name"},
+		drop:    map[string]string{"muppet": "a brand", "tysongay": "a name"},
+		promote: []string{"fuckoff"},
 	}
 }
 
@@ -106,7 +107,7 @@ func TestBuild(t *testing.T) {
 		{"damn", rule.Token, rule.Review, "profanity", "GOSH_DARNIT", 1},
 		{"dick", rule.Token, rule.Review, "profanity", "GOSH_DARNIT", 2},
 		{"fuck", rule.Token, rule.Block, "profanity", "GOSH_DARNIT", 3},
-		{"fuckoff", rule.Token, rule.Block, "profanity", "GOSH_DARNIT", 3},
+		{"fuckoff", rule.Contains, rule.Block, "profanity", "GOSH_DARNIT", 3},
 		{"lass", rule.Contains, rule.Allow, "profanity", "PROFANITY_OUT", 0},
 		{"saturday", rule.Contains, rule.Allow, "profanity", "PROFANITY_OUT", 0},
 		{"scunthorpe", rule.Contains, rule.Allow, "profanity", "GO_AWAY", 0},
@@ -160,11 +161,14 @@ func TestBuild(t *testing.T) {
 
 func TestBuildTableErrors(t *testing.T) {
 	tests := map[string]func(*tables){
-		"missing extra": func(tb *tables) { delete(tb.extra, "turd") },
-		"unused extra":  func(tb *tables) { tb.extra["unused"] = markup{"abuse", 2} },
-		"unused drop":   func(tb *tables) { tb.drop["unused"] = "x" },
-		"unused review": func(tb *tables) { tb.review["unused"] = "x" },
-		"review allow":  func(tb *tables) { tb.review["lass"] = "x" },
+		"missing extra":  func(tb *tables) { delete(tb.extra, "turd") },
+		"unused extra":   func(tb *tables) { tb.extra["unused"] = markup{"abuse", 2} },
+		"unused drop":    func(tb *tables) { tb.drop["unused"] = "x" },
+		"unused review":  func(tb *tables) { tb.review["unused"] = "x" },
+		"review allow":   func(tb *tables) { tb.review["lass"] = "x" },
+		"unused promote": func(tb *tables) { tb.promote = append(tb.promote, "unused") },
+		"promote review": func(tb *tables) { tb.promote = append(tb.promote, "dick") },
+		"promote allow":  func(tb *tables) { tb.promote = append(tb.promote, "lass") },
 	}
 	for name, change := range tests {
 		t.Run(name, func(t *testing.T) {
@@ -221,6 +225,20 @@ func TestCommittedData(t *testing.T) {
 		if r.Action.Decides() {
 			deciding = append(deciding, r.Pattern)
 			bad[r.Pattern] = true
+		}
+	}
+	for _, w := range promote {
+		found := false
+		for _, r := range all {
+			if r.Pattern == w && r.Action == rule.Block {
+				found = true
+				if r.Match != rule.Contains {
+					t.Errorf("promoted rule %q: match %s, want CONTAINS", w, r.Match)
+				}
+			}
+		}
+		if !found {
+			t.Errorf("promoted word %q has no BLOCK rule", w)
 		}
 	}
 	for _, r := range all {

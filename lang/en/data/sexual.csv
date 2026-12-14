@@ -8,8 +8,8 @@ arsehole;BLOCK;TOKEN;sexual;en;GOSH_DARNIT;https://github.com/geoherna/gosh-darn
 arseholes;BLOCK;TOKEN;sexual;en;GOSH_DARNIT;https://github.com/geoherna/gosh-darnit/blob/6187e30d6dacb578a50d33a48a751f4672f615e0/bad_words.go;Copyright (c) 2024 geoherna, MIT License;2
 arses;BLOCK;TOKEN;sexual;en;GOSH_DARNIT;https://github.com/geoherna/gosh-darnit/blob/6187e30d6dacb578a50d33a48a751f4672f615e0/bad_words.go;Copyright (c) 2024 geoherna, MIT License;2
 assfuck;BLOCK;TOKEN;sexual;en;GOSH_DARNIT;https://github.com/geoherna/gosh-darnit/blob/6187e30d6dacb578a50d33a48a751f4672f615e0/bad_words.go;Copyright (c) 2024 geoherna, MIT License;3
-assfucker;BLOCK;TOKEN;sexual;en;GOSH_DARNIT;https://github.com/geoherna/gosh-darnit/blob/6187e30d6dacb578a50d33a48a751f4672f615e0/bad_words.go;Copyright (c) 2024 geoherna, MIT License;3
-assfucking;BLOCK;TOKEN;sexual;en;GOSH_DARNIT;https://github.com/geoherna/gosh-darnit/blob/6187e30d6dacb578a50d33a48a751f4672f615e0/bad_words.go;Copyright (c) 2024 geoherna, MIT License;3
+assfucker;BLOCK;CONTAINS;sexual;en;GOSH_DARNIT;https://github.com/geoherna/gosh-darnit/blob/6187e30d6dacb578a50d33a48a751f4672f615e0/bad_words.go;Copyright (c) 2024 geoherna, MIT License;3
+assfucking;BLOCK;CONTAINS;sexual;en;GOSH_DARNIT;https://github.com/geoherna/gosh-darnit/blob/6187e30d6dacb578a50d33a48a751f4672f615e0/bad_words.go;Copyright (c) 2024 geoherna, MIT License;3
 balls;REVIEW;TOKEN;sexual;en;GOSH_DARNIT;https://github.com/geoherna/gosh-darnit/blob/6187e30d6dacb578a50d33a48a751f4672f615e0/bad_words.go;Copyright (c) 2024 geoherna, MIT License;1
 ballsack;BLOCK;TOKEN;sexual;en;GOSH_DARNIT;https://github.com/geoherna/gosh-darnit/blob/6187e30d6dacb578a50d33a48a751f4672f615e0/bad_words.go;Copyright (c) 2024 geoherna, MIT License;2
 ballsacks;BLOCK;TOKEN;sexual;en;GOSH_DARNIT;https://github.com/geoherna/gosh-darnit/blob/6187e30d6dacb578a50d33a48a751f4672f615e0/bad_words.go;Copyright (c) 2024 geoherna, MIT License;2
@@ -32,8 +32,8 @@ buttcheek;REVIEW;TOKEN;sexual;en;GOSH_DARNIT;https://github.com/geoherna/gosh-da
 buttcheeks;REVIEW;TOKEN;sexual;en;GOSH_DARNIT;https://github.com/geoherna/gosh-darnit/blob/6187e30d6dacb578a50d33a48a751f4672f615e0/bad_words.go;Copyright (c) 2024 geoherna, MIT License;1
 buttcrack;BLOCK;TOKEN;sexual;en;GOSH_DARNIT;https://github.com/geoherna/gosh-darnit/blob/6187e30d6dacb578a50d33a48a751f4672f615e0/bad_words.go;Copyright (c) 2024 geoherna, MIT License;2
 buttfuck;BLOCK;TOKEN;sexual;en;GOSH_DARNIT;https://github.com/geoherna/gosh-darnit/blob/6187e30d6dacb578a50d33a48a751f4672f615e0/bad_words.go;Copyright (c) 2024 geoherna, MIT License;3
-buttfucker;BLOCK;TOKEN;sexual;en;GOSH_DARNIT;https://github.com/geoherna/gosh-darnit/blob/6187e30d6dacb578a50d33a48a751f4672f615e0/bad_words.go;Copyright (c) 2024 geoherna, MIT License;3
-buttfucking;BLOCK;TOKEN;sexual;en;GOSH_DARNIT;https://github.com/geoherna/gosh-darnit/blob/6187e30d6dacb578a50d33a48a751f4672f615e0/bad_words.go;Copyright (c) 2024 geoherna, MIT License;3
+buttfucker;BLOCK;CONTAINS;sexual;en;GOSH_DARNIT;https://github.com/geoherna/gosh-darnit/blob/6187e30d6dacb578a50d33a48a751f4672f615e0/bad_words.go;Copyright (c) 2024 geoherna, MIT License;3
+buttfucking;BLOCK;CONTAINS;sexual;en;GOSH_DARNIT;https://github.com/geoherna/gosh-darnit/blob/6187e30d6dacb578a50d33a48a751f4672f615e0/bad_words.go;Copyright (c) 2024 geoherna, MIT License;3
 butthole;BLOCK;TOKEN;sexual;en;GOSH_DARNIT;https://github.com/geoherna/gosh-darnit/blob/6187e30d6dacb578a50d33a48a751f4672f615e0/bad_words.go;Copyright (c) 2024 geoherna, MIT License;2
 buttholes;BLOCK;TOKEN;sexual;en;GOSH_DARNIT;https://github.com/geoherna/gosh-darnit/blob/6187e30d6dacb578a50d33a48a751f4672f615e0/bad_words.go;Copyright (c) 2024 geoherna, MIT License;2
 choad;BLOCK;TOKEN;sexual;en;PROFANITY_OUT;https://github.com/tiendc/go-profanity-out/blob/a9883819c1635f4a572eff1625fc65c0ef6df849/data/en/bad_words.go;Copyright (c) 2025 tiendc, MIT License;2
@@ -102,7 +102,7 @@ labia;REVIEW;TOKEN;sexual;en;GOSH_DARNIT;https://github.com/geoherna/gosh-darnit
 masturbat;BLOCK;TOKEN;sexual;en;PROFANITY_OUT;https://github.com/tiendc/go-profanity-out/blob/a9883819c1635f4a572eff1625fc65c0ef6df849/data/en/bad_words.go;Copyright (c) 2025 tiendc, MIT License;2
 masturbate;BLOCK;TOKEN;sexual;en;GOSH_DARNIT;https://github.com/geoherna/gosh-darnit/blob/6187e30d6dacb578a50d33a48a751f4672f615e0/bad_words.go;Copyright (c) 2024 geoherna, MIT License;2
 masturbating;BLOCK;TOKEN;sexual;en;GOSH_DARNIT;https://github.com/geoherna/gosh-darnit/blob/6187e30d6dacb578a50d33a48a751f4672f615e0/bad_words.go;Copyright (c) 2024 geoherna, MIT License;2
-masturbation;BLOCK;TOKEN;sexual;en;GOSH_DARNIT;https://github.com/geoherna/gosh-darnit/blob/6187e30d6dacb578a50d33a48a751f4672f615e0/bad_words.go;Copyright (c) 2024 geoherna, MIT License;2
+masturbation;BLOCK;CONTAINS;sexual;en;GOSH_DARNIT;https://github.com/geoherna/gosh-darnit/blob/6187e30d6dacb578a50d33a48a751f4672f615e0/bad_words.go;Copyright (c) 2024 geoherna, MIT License;2
 muff;REVIEW;TOKEN;sexual;en;PROFANITY_OUT;https://github.com/tiendc/go-profanity-out/blob/a9883819c1635f4a572eff1625fc65c0ef6df849/data/en/bad_words.go;Copyright (c) 2025 tiendc, MIT License;1
 naked;REVIEW;TOKEN;sexual;en;PROFANITY_OUT;https://github.com/tiendc/go-profanity-out/blob/a9883819c1635f4a572eff1625fc65c0ef6df849/data/en/bad_words.go;Copyright (c) 2025 tiendc, MIT License;1
 nipple;REVIEW;TOKEN;sexual;en;PROFANITY_OUT;https://github.com/tiendc/go-profanity-out/blob/a9883819c1635f4a572eff1625fc65c0ef6df849/data/en/bad_words.go;Copyright (c) 2025 tiendc, MIT License;1
@@ -121,8 +121,8 @@ pimping;BLOCK;TOKEN;sexual;en;GOSH_DARNIT;https://github.com/geoherna/gosh-darni
 pimps;BLOCK;TOKEN;sexual;en;GOSH_DARNIT;https://github.com/geoherna/gosh-darnit/blob/6187e30d6dacb578a50d33a48a751f4672f615e0/bad_words.go;Copyright (c) 2024 geoherna, MIT License;2
 porn;BLOCK;TOKEN;sexual;en;GOSH_DARNIT;https://github.com/geoherna/gosh-darnit/blob/6187e30d6dacb578a50d33a48a751f4672f615e0/bad_words.go;Copyright (c) 2024 geoherna, MIT License;3
 porno;BLOCK;TOKEN;sexual;en;GOSH_DARNIT;https://github.com/geoherna/gosh-darnit/blob/6187e30d6dacb578a50d33a48a751f4672f615e0/bad_words.go;Copyright (c) 2024 geoherna, MIT License;3
-pornographic;BLOCK;TOKEN;sexual;en;GOSH_DARNIT;https://github.com/geoherna/gosh-darnit/blob/6187e30d6dacb578a50d33a48a751f4672f615e0/bad_words.go;Copyright (c) 2024 geoherna, MIT License;2
-pornography;BLOCK;TOKEN;sexual;en;GOSH_DARNIT;https://github.com/geoherna/gosh-darnit/blob/6187e30d6dacb578a50d33a48a751f4672f615e0/bad_words.go;Copyright (c) 2024 geoherna, MIT License;2
+pornographic;BLOCK;CONTAINS;sexual;en;GOSH_DARNIT;https://github.com/geoherna/gosh-darnit/blob/6187e30d6dacb578a50d33a48a751f4672f615e0/bad_words.go;Copyright (c) 2024 geoherna, MIT License;2
+pornography;BLOCK;CONTAINS;sexual;en;GOSH_DARNIT;https://github.com/geoherna/gosh-darnit/blob/6187e30d6dacb578a50d33a48a751f4672f615e0/bad_words.go;Copyright (c) 2024 geoherna, MIT License;2
 prostitut;REVIEW;TOKEN;sexual;en;PROFANITY_OUT;https://github.com/tiendc/go-profanity-out/blob/a9883819c1635f4a572eff1625fc65c0ef6df849/data/en/bad_words.go;Copyright (c) 2025 tiendc, MIT License;1
 prostitute;REVIEW;TOKEN;sexual;en;GOSH_DARNIT;https://github.com/geoherna/gosh-darnit/blob/6187e30d6dacb578a50d33a48a751f4672f615e0/bad_words.go;Copyright (c) 2024 geoherna, MIT License;1
 prostitutes;REVIEW;TOKEN;sexual;en;GOSH_DARNIT;https://github.com/geoherna/gosh-darnit/blob/6187e30d6dacb578a50d33a48a751f4672f615e0/bad_words.go;Copyright (c) 2024 geoherna, MIT License;1

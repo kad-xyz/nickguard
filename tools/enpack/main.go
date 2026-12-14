@@ -21,7 +21,8 @@
 //     severity from the extra table below;
 //   - the review table turns ordinary words that the libraries rate above
 //     mild into REVIEW; the drop table removes names of people, brands and
-//     titles;
+//     titles; the promote table turns reviewed BLOCK words from TOKEN into
+//     CONTAINS;
 //   - spaces and hyphens are removed from words; a word that is not made of
 //     ASCII letters and digits after that is rejected and reported;
 //   - rules with the same pattern and match mode are merged, in the order
@@ -197,11 +198,39 @@ var drop = map[string]string{
 	"sambo":       "a martial art",
 }
 
+// promote lists BLOCK words whose TOKEN rule becomes CONTAINS, so that they
+// are caught inside longer strings ("xmotherfuckerx"). Precision comes
+// first: a word stays here only if TestPromoteTable accepts it, with no
+// exceptions made by hand:
+//   - its folded pattern is at least 6 letters long;
+//   - the junction check does not flag it: the word does not lie inside a
+//     longer vocabulary word, and neither it nor it without its first or
+//     last letter splits into x+y (two letters each at least) where x ends
+//     and y begins a vocabulary word. A cut is ignored only when x is a
+//     BLOCK pattern that ends no longer vocabulary word, or y one that
+//     begins none. The vocabulary is /usr/share/dict/words (3 to 9
+//     letters), /usr/share/dict/propernames when present and the words of
+//     testdata/pass_*.txt, each with its -s, -es, -ing, -ed, -er, -ers forms;
+//   - no clean corpus nickname is blocked by it (TestCorpus).
+//
+// TestPromoteTable checks both ways: every word here passes the rule, and
+// every BLOCK word of the English pack that passes it is here. The table is
+// exactly what the rule yields.
+//
+// Last run 2026-12-15 on macOS word lists over all BLOCK words of the pack:
+// 12 words pass.
+var promote = []string{
+	"assfucker", "assfucking", "buttfucker", "buttfucking", "masturbation",
+	"motherfucker", "motherfuckers", "motherfucking", "pornographic",
+	"pornography", "sonofabitch", "sonuvabitch",
+}
+
 // tables are the hand-made parts of the markup.
 type tables struct {
-	extra  map[string]markup
-	review map[string]string
-	drop   map[string]string
+	extra   map[string]markup
+	review  map[string]string
+	drop    map[string]string
+	promote []string
 }
 
 // minAllow is the minimum length, in letters, of an ALLOW rule.
@@ -256,7 +285,7 @@ func run(args []string) error {
 		}
 	}
 
-	rules, dropped, err := build(*goshDir, *profanityDir, *awayDir, tables{extra, review, drop})
+	rules, dropped, err := build(*goshDir, *profanityDir, *awayDir, tables{extra, review, drop, promote})
 	if err != nil {
 		return err
 	}
@@ -421,6 +450,30 @@ func build(goshDir, profanityDir, awayDir string, tb tables) ([]rule.Rule, []str
 	for w := range tb.review {
 		if !usedReview[w] {
 			errs = append(errs, fmt.Errorf("review table: %q is not a bad word of the lists, remove it", w))
+		}
+	}
+	promoted := make(map[string]bool, len(tb.promote))
+	for _, w := range tb.promote {
+		promoted[w] = true
+	}
+	usedPromote := make(map[string]bool)
+	for i := range b.rules {
+		r := &b.rules[i]
+		if !promoted[r.Pattern] || r.Match != rule.Token {
+			continue
+		}
+		if r.Action != rule.Block {
+			errs = append(errs, fmt.Errorf("promote table: %q is %s, not BLOCK", r.Pattern, r.Action))
+		}
+		if b.has(rule.Rule{Pattern: r.Pattern, Locale: r.Locale, Match: rule.Contains}) {
+			errs = append(errs, fmt.Errorf("promote table: %q already has a CONTAINS rule", r.Pattern))
+		}
+		r.Match = rule.Contains
+		usedPromote[r.Pattern] = true
+	}
+	for _, w := range tb.promote {
+		if !usedPromote[w] {
+			errs = append(errs, fmt.Errorf("promote table: %q is not a TOKEN bad word of the lists, remove it", w))
 		}
 	}
 	if len(errs) > 0 {

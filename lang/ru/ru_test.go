@@ -192,7 +192,11 @@ func TestViewLat(t *testing.T) {
 		mk("мудак", rule.Block, rule.Token, "abuse"),
 		mk("дурак", rule.Review, rule.Token, "abuse"),
 	)))
-	for _, nick := range []string{"xuy", "huy", "hui", "khui", "pizda", "mudak"} {
+	for _, nick := range []string{
+		"xuy", "huy", "hui", "khui", "pizda", "mudak",
+		// Digits and symbols fold as in the English lat view.
+		"p1zda", "p!zda", "hu1", "mud4k", "mud@k", "pizd4",
+	} {
 		d := g.Check(nick)
 		if d.Action != rule.Block {
 			t.Errorf("Check(%q) = %s, want BLOCK", nick, d.Action)
