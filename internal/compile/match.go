@@ -77,22 +77,53 @@ func (s *Set) accept(e *Entry, t *normalize.Text, start, end int) (Span, bool) {
 	if start < 0 || end > len(t.Runes) || end-start != len(e.Runes) || end <= start {
 		return Span{}, false
 	}
-	for k, need := range e.Run {
-		if t.Run[start+k] < need {
+	last := end - 1
+	m := e.Rule.Match
+
+	if m == rule.Exact {
+		for k := start; k < end; k++ {
+			if t.Run[k] < e.Run[k-start] {
+				return Span{}, false
+			}
+		}
+		return Span{Start: t.Start[start], End: t.End[last]}, true
+	}
+
+	// A run at an edge of the occurrence may continue across separators
+	// into a neighbouring word ("анал_лох", "a_s_s_sucker"). The first run
+	// uses only its fewest trailing pieces that hold the repeats the
+	// pattern needs, the last run its fewest leading pieces. A single-run
+	// occurrence uses the fewest leading pieces of its run.
+	var firstLo, lastHi int // piece range [firstLo, ...) of the first run, [..., lastHi) of the last
+	if start == last {
+		firstLo = t.PieceOff[start]
+		lastHi = leadingPieces(t, start, e.Run[0])
+		if lastHi < 0 {
 			return Span{}, false
 		}
+	} else {
+		firstLo = trailingPieces(t, start, e.Run[0])
+		lastHi = leadingPieces(t, last, e.Run[len(e.Run)-1])
+		if firstLo < 0 || lastHi < 0 {
+			return Span{}, false
+		}
+		for k := start + 1; k < last; k++ {
+			if t.Run[k] < e.Run[k-start] {
+				return Span{}, false
+			}
+		}
 	}
-	sp := Span{Start: t.Start[start], End: t.End[start]}
-	for k := start + 1; k < end; k++ {
+
+	sp := Span{Start: t.PieceStart[firstLo], End: t.PieceEnd[lastHi-1]}
+	for k := start + 1; k < last; k++ {
 		sp.Start = min(sp.Start, t.Start[k])
 		sp.End = max(sp.End, t.End[k])
 	}
-
-	m := e.Rule.Match
-	if m == rule.Contains || m == rule.Exact {
+	if m == rule.Contains {
 		return sp, true
 	}
-	if !singleRunePieces(t.SepBefore, start, end) {
+
+	if !spelledOut(t, start, end, firstLo, lastHi) {
 		return Span{}, false
 	}
 	if m != rule.Suffix && !isBoundary(t.Orig, sp.Start, s.before(t.Orig, sp.Start)) {
@@ -104,16 +135,69 @@ func (s *Set) accept(e *Entry, t *normalize.Text, start, end int) (Span, bool) {
 	return sp, true
 }
 
-// singleRunePieces reports whether the occurrence [start, end) either has
-// no separators inside or is split by separators into single folded runes.
-func singleRunePieces(sepBefore []bool, start, end int) bool {
-	seps := 0
-	for k := start + 1; k < end; k++ {
-		if sepBefore[k] {
-			seps++
+// trailingPieces returns the index of the first of the fewest trailing
+// pieces of run i whose repeats sum to at least need, or -1 if the whole
+// run has fewer repeats.
+func trailingPieces(t *normalize.Text, i, need int) int {
+	lo, hi := t.PieceOff[i], t.PieceOff[i]+t.PieceNum[i]
+	sum := 0
+	for k := hi - 1; k >= lo; k-- {
+		if sum += t.PieceRun[k]; sum >= need {
+			return k
 		}
 	}
-	return seps == 0 || seps == end-start-1
+	return -1
+}
+
+// leadingPieces returns one past the index of the last of the fewest
+// leading pieces of run i whose repeats sum to at least need, or -1 if the
+// whole run has fewer repeats.
+func leadingPieces(t *normalize.Text, i, need int) int {
+	lo, hi := t.PieceOff[i], t.PieceOff[i]+t.PieceNum[i]
+	sum := 0
+	for k := lo; k < hi; k++ {
+		if sum += t.PieceRun[k]; sum >= need {
+			return k + 1
+		}
+	}
+	return -1
+}
+
+// spelledOut reports whether the occurrence [start, end) of t either has
+// no separators inside or is spelled out letter by letter: every piece
+// between separators is one letter, possibly repeated ("a_ss", "м_уу_д_а_к").
+// The pieces of a run are always one repeated letter, so the occurrence is
+// spelled out when a separator stands between every two of its runs. The
+// first run uses the pieces from firstLo on, the last run the pieces before
+// lastHi.
+func spelledOut(t *normalize.Text, start, end, firstLo, lastHi int) bool {
+	last := end - 1
+	if start == last {
+		// One run: its pieces are all the same letter.
+		return true
+	}
+	seps := false
+	for k := start; k < end && !seps; k++ {
+		var used int
+		switch k {
+		case start:
+			used = t.PieceOff[k] + t.PieceNum[k] - firstLo
+		case last:
+			used = lastHi - t.PieceOff[k]
+		default:
+			used = t.PieceNum[k]
+		}
+		seps = used > 1 || (k > start && t.SepBefore[k])
+	}
+	if !seps {
+		return true
+	}
+	for k := start + 1; k < end; k++ {
+		if !t.SepBefore[k] {
+			return false
+		}
+	}
+	return true
 }
 
 // before returns the index of the original rune that precedes i, skipping

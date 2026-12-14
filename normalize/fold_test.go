@@ -30,10 +30,16 @@ func checkInvariants(t *testing.T, in string, got Text) {
 	t.Helper()
 	n := len(got.Runes)
 	if len(got.Start) != n || len(got.End) != n || len(got.Run) != n ||
-		len(got.SepBefore) != n || len(got.Wild) != n {
-		t.Fatalf("%q: slice lengths differ: runes=%d start=%d end=%d run=%d sep=%d wild=%d",
-			in, n, len(got.Start), len(got.End), len(got.Run), len(got.SepBefore), len(got.Wild))
+		len(got.SepBefore) != n || len(got.Wild) != n || len(got.PieceOff) != n || len(got.PieceNum) != n {
+		t.Fatalf("%q: slice lengths differ: runes=%d start=%d end=%d run=%d sep=%d wild=%d off=%d num=%d",
+			in, n, len(got.Start), len(got.End), len(got.Run), len(got.SepBefore), len(got.Wild),
+			len(got.PieceOff), len(got.PieceNum))
 	}
+	p := len(got.PieceRun)
+	if len(got.PieceStart) != p || len(got.PieceEnd) != p {
+		t.Fatalf("%q: piece slice lengths differ: run=%d start=%d end=%d", in, p, len(got.PieceStart), len(got.PieceEnd))
+	}
+	next := 0 // pieces are stored run by run, in order
 	for i := 0; i < n; i++ {
 		if got.Start[i] < 0 || got.Start[i] >= got.End[i] || got.End[i] > len(got.Orig) {
 			t.Errorf("%q: bad range at %d: [%d,%d) orig len %d", in, i, got.Start[i], got.End[i], len(got.Orig))
@@ -44,6 +50,26 @@ func checkInvariants(t *testing.T, in string, got Text) {
 		if got.Run[i] < 1 {
 			t.Errorf("%q: Run[%d] = %d", in, i, got.Run[i])
 		}
+		if got.PieceOff[i] != next || got.PieceNum[i] < 1 || next+got.PieceNum[i] > p {
+			t.Fatalf("%q: bad pieces of run %d: off %d num %d, want off %d of %d",
+				in, i, got.PieceOff[i], got.PieceNum[i], next, p)
+		}
+		sum := 0
+		for k := next; k < next+got.PieceNum[i]; k++ {
+			sum += got.PieceRun[k]
+			if got.PieceRun[k] < 1 || got.PieceStart[k] < got.Start[i] || got.PieceEnd[k] > got.End[i] ||
+				got.PieceStart[k] >= got.PieceEnd[k] || (k > next && got.PieceStart[k] < got.PieceEnd[k-1]) {
+				t.Errorf("%q: bad piece %d of run %d: [%d,%d) run %d within [%d,%d)",
+					in, k, i, got.PieceStart[k], got.PieceEnd[k], got.PieceRun[k], got.Start[i], got.End[i])
+			}
+		}
+		if sum != got.Run[i] {
+			t.Errorf("%q: piece runs of run %d sum to %d, want %d", in, i, sum, got.Run[i])
+		}
+		next += got.PieceNum[i]
+	}
+	if next != p {
+		t.Errorf("%q: %d pieces belong to no run", in, p-next)
 	}
 	if n > 0 && got.SepBefore[0] {
 		t.Errorf("%q: SepBefore[0] must be false", in)
@@ -118,13 +144,55 @@ func TestFoldSeparators(t *testing.T) {
 	}
 }
 
-func TestFoldCollapseBeforeSeparatorRemoval(t *testing.T) {
-	got := fold(t, "х_х", testRu, testCyr, DefaultOptions())
-	if string(got.Runes) != "хх" {
-		t.Fatalf("Runes = %q, want %q", string(got.Runes), "хх")
+// pieces returns the (start, end, run) triples of the pieces of run i.
+func pieces(t Text, i int) [][3]int {
+	var out [][3]int
+	for k := t.PieceOff[i]; k < t.PieceOff[i]+t.PieceNum[i]; k++ {
+		out = append(out, [3]int{t.PieceStart[k], t.PieceEnd[k], t.PieceRun[k]})
 	}
-	if !reflect.DeepEqual(got.Run, []int{1, 1}) {
-		t.Fatalf("Run = %v", got.Run)
+	return out
+}
+
+func TestFoldCollapseAcrossSeparators(t *testing.T) {
+	got := fold(t, "х_х", testRu, testCyr, DefaultOptions())
+	if string(got.Runes) != "х" || !reflect.DeepEqual(got.Run, []int{2}) {
+		t.Fatalf("Runes = %q Run = %v", string(got.Runes), got.Run)
+	}
+	if got.Start[0] != 0 || got.End[0] != 3 {
+		t.Fatalf("range = [%d,%d), want [0,3)", got.Start[0], got.End[0])
+	}
+	if p := pieces(got, 0); !reflect.DeepEqual(p, [][3]int{{0, 1, 1}, {2, 3, 1}}) {
+		t.Fatalf("х_х: pieces = %v", p)
+	}
+
+	ass := fold(t, "a_s_s", nil, nil, DefaultOptions())
+	if string(ass.Runes) != "as" || !reflect.DeepEqual(ass.Run, []int{1, 2}) ||
+		!reflect.DeepEqual(ass.PieceNum, []int{1, 2}) || !reflect.DeepEqual(ass.SepBefore, []bool{false, true}) {
+		t.Fatalf("a_s_s: Runes = %q Run = %v PieceNum = %v SepBefore = %v",
+			string(ass.Runes), ass.Run, ass.PieceNum, ass.SepBefore)
+	}
+
+	mixed := fold(t, "ss_s__sss", nil, nil, DefaultOptions())
+	if string(mixed.Runes) != "s" || !reflect.DeepEqual(mixed.Run, []int{6}) {
+		t.Fatalf("ss_s__sss: Runes = %q Run = %v", string(mixed.Runes), mixed.Run)
+	}
+	if p := pieces(mixed, 0); !reflect.DeepEqual(p, [][3]int{{0, 2, 2}, {3, 4, 1}, {6, 9, 3}}) {
+		t.Fatalf("ss_s__sss: pieces = %v", p)
+	}
+
+	// Different runes keep their own pieces.
+	two := fold(t, "aa_b", nil, nil, DefaultOptions())
+	if !reflect.DeepEqual(two.PieceOff, []int{0, 1}) || !reflect.DeepEqual(two.PieceNum, []int{1, 1}) ||
+		!reflect.DeepEqual(two.PieceRun, []int{2, 1}) {
+		t.Fatalf("aa_b: off %v num %v run %v", two.PieceOff, two.PieceNum, two.PieceRun)
+	}
+
+	// Without collapsing nothing merges.
+	o := DefaultOptions()
+	o.CollapseRepeats = false
+	off := fold(t, "х_х", testRu, testCyr, o)
+	if string(off.Runes) != "хх" || !reflect.DeepEqual(off.Run, []int{1, 1}) || !reflect.DeepEqual(off.PieceNum, []int{1, 1}) {
+		t.Fatalf("collapse off: Runes = %q Run = %v PieceNum = %v", string(off.Runes), off.Run, off.PieceNum)
 	}
 }
 

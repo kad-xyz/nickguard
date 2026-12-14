@@ -115,6 +115,78 @@ func TestCheckTable(t *testing.T) {
 	}
 }
 
+func guardWith(t *testing.T, rules ...rule.Rule) *nickguard.Guard {
+	t.Helper()
+	p := testPack()
+	p.Rules = rules
+	g, err := nickguard.New(nickguard.WithPacks(p))
+	if err != nil {
+		t.Fatalf("New: %v", err)
+	}
+	return g
+}
+
+// Letters spelled out one by one, including doubled letters, still match
+// Token rules; mixed pieces do not.
+func TestCheckSpelledOutRepeats(t *testing.T) {
+	g := guardWith(t,
+		r("ass", rule.Token, rule.Block, "profanity", ""),
+		r("ssa", rule.Token, rule.Block, "profanity", ""),
+		r("fuck", rule.Token, rule.Block, "profanity", ""),
+		r("мудак", rule.Token, rule.Block, "abuse", "t"),
+		r("админ", rule.Exact, rule.Reserved, "impersonation", "t"),
+	)
+	for _, nick := range []string{
+		"a_s_s", "a s s", "a.s.s", "f_u_c_k", "a_s_s_s",
+		// A piece of one repeated letter counts as one letter.
+		"a_ss", "f_uu_c_k", "м_уу_д_а_к",
+	} {
+		expectAction(t, g, nick, rule.Block)
+	}
+	for _, nick := range []string{"as_s", "kis_sa", "as", "a_s", "class_s"} {
+		expectAction(t, g, nick, rule.None)
+	}
+
+	// The edge run is cut to the fewest pieces that hold the doubled
+	// letter, so the next word sharing that letter stays outside.
+	for nick, span := range map[string]nickguard.Span{
+		"a_s_s_sucker":   {Start: 0, End: 5},
+		"a_s_s_s_sucker": {Start: 0, End: 5},
+		"ass_sucker":     {Start: 0, End: 3},
+		"kiss_s_s_a":     {Start: 5, End: 10},
+		"kiss_ssa":       {Start: 5, End: 8},
+	} {
+		d := expectAction(t, g, nick, rule.Block)
+		if len(d.Findings) != 1 || d.Findings[0].Span != span {
+			t.Errorf("Check(%q): want one finding with span %v, got %+v", nick, span, d.Findings)
+		}
+	}
+	// "asss" is a word of its own (like "asssss"); the trailing "s" is
+	// another word.
+	expectAction(t, g, "asss_s", rule.Block)
+	expectAction(t, g, "а_д_м_и_н", rule.Reserved)
+
+	// A neighbouring word that shares the edge letter does not hide a
+	// Token match, and the span stays on the word.
+	g = newGuard(t)
+	for nick, span := range map[string]nickguard.Span{
+		"анал_лох":  {Start: 0, End: 4},
+		"Анал_Лох":  {Start: 0, End: 4},
+		"мудак_к":   {Start: 0, End: 5},
+		"а_аанал":   {Start: 2, End: 7},
+		"бяка_анал": {Start: 5, End: 9},
+	} {
+		d := expectAction(t, g, nick, rule.Block)
+		if len(d.Findings) != 1 || d.Findings[0].Span != span {
+			t.Errorf("Check(%q): want one finding with span %v, got %+v", nick, span, d.Findings)
+		}
+	}
+
+	c := guardWith(t, r("ass", rule.Contains, rule.Block, "profanity", ""))
+	expectAction(t, c, "as_s", rule.Block)
+	expectAction(t, c, "as", rule.None)
+}
+
 func TestCheckSpanAndView(t *testing.T) {
 	g := newGuard(t)
 	d := expectAction(t, g, "xX_ХуЙ_Xx", rule.Block)

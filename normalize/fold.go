@@ -8,16 +8,29 @@ import (
 )
 
 // Text is a folded string together with a map back to the original runes.
-// All per-rune slices have the length of Runes.
+// All per-rune slices have the length of Runes; the piece slices have one
+// entry per piece.
+//
+// With repeat collapsing, a run of equal runes may continue across
+// separators: "a_s_s" folds to "as", and the run of "s" consists of two
+// pieces, "s" and "s". A piece is a maximal part of a run without
+// separators inside. The pieces of the run of Runes[i] are the entries
+// PieceOff[i] .. PieceOff[i]+PieceNum[i]-1 of the piece slices, in order.
 type Text struct {
 	Orig      []rune // the input decoded to runes; invalid bytes become U+FFFD
 	Runes     []rune // folded runes without separators
 	Start     []int  // Start[i] is the index in Orig of the first original rune behind Runes[i]
 	End       []int  // End[i] is one past the last original rune behind Runes[i], collapsed repeats included
 	Run       []int  // Run[i] is the number of folded runes merged into Runes[i] by repeat collapsing
-	SepBefore []bool // a separator stood between Runes[i-1] and Runes[i]; always false for i == 0
+	SepBefore []bool // a separator stood between the run of Runes[i-1] and the run of Runes[i]; always false for i == 0
 	Wild      []bool // Runes[i] is a masked letter ('*' or '?' inside a word)
 	Invalid   bool   // the input contained invalid UTF-8
+
+	PieceOff   []int // PieceOff[i] is the index of the first piece of the run of Runes[i]
+	PieceNum   []int // PieceNum[i] is the number of pieces of the run of Runes[i]; 1 if contiguous
+	PieceStart []int // per piece: index in Orig of its first original rune
+	PieceEnd   []int // per piece: one past its last original rune
+	PieceRun   []int // per piece: the number of folded runes merged into it; they sum to Run
 }
 
 // item is a rune of the intermediate sequence with the range [s, e) of
@@ -99,7 +112,7 @@ func Fold(s string, lang *Language, view *View, o Options) Text {
 	if isSep == nil {
 		isSep = DefaultSeparator
 	}
-	t.fill(f.cur, isSep)
+	t.fill(f.cur, isSep, o.CollapseRepeats)
 	return t
 }
 
@@ -333,8 +346,10 @@ func (f *folder) collapse() {
 	f.swap()
 }
 
-// fill removes separators and stores the result in t.
-func (t *Text) fill(items []item, isSep func(rune) bool) {
+// fill removes separators and stores the result in t. With collapse set,
+// equal runes separated only by separators are merged into one run as well;
+// masked letters never merge.
+func (t *Text) fill(items []item, isSep func(rune) bool, collapse bool) {
 	n := 0
 	for _, it := range items {
 		if it.wild || !isSep(it.r) {
@@ -345,6 +360,11 @@ func (t *Text) fill(items []item, isSep func(rune) bool) {
 	t.Start = make([]int, 0, n)
 	t.End = make([]int, 0, n)
 	t.Run = make([]int, 0, n)
+	t.PieceOff = make([]int, 0, n)
+	t.PieceNum = make([]int, 0, n)
+	t.PieceStart = make([]int, 0, n)
+	t.PieceEnd = make([]int, 0, n)
+	t.PieceRun = make([]int, 0, n)
 	t.SepBefore = make([]bool, 0, n)
 	t.Wild = make([]bool, 0, n)
 	sep := false
@@ -353,12 +373,33 @@ func (t *Text) fill(items []item, isSep func(rune) bool) {
 			sep = true
 			continue
 		}
+		if last := len(t.Runes) - 1; collapse && sep && last >= 0 &&
+			!it.wild && !t.Wild[last] && t.Runes[last] == it.r {
+			t.Start[last] = min(t.Start[last], it.s)
+			t.End[last] = max(t.End[last], it.e)
+			t.Run[last] += it.merged + 1
+			// The pieces of the last run are the last pieces appended.
+			t.PieceNum[last]++
+			t.addPiece(it)
+			sep = false
+			continue
+		}
 		t.SepBefore = append(t.SepBefore, sep && len(t.Runes) > 0)
 		t.Runes = append(t.Runes, it.r)
 		t.Start = append(t.Start, it.s)
 		t.End = append(t.End, it.e)
 		t.Run = append(t.Run, it.merged+1)
+		t.PieceOff = append(t.PieceOff, len(t.PieceRun))
+		t.PieceNum = append(t.PieceNum, 1)
+		t.addPiece(it)
 		t.Wild = append(t.Wild, it.wild)
 		sep = false
 	}
+}
+
+// addPiece appends it as a new piece.
+func (t *Text) addPiece(it item) {
+	t.PieceStart = append(t.PieceStart, it.s)
+	t.PieceEnd = append(t.PieceEnd, it.e)
+	t.PieceRun = append(t.PieceRun, it.merged+1)
 }
