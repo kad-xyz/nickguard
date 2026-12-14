@@ -31,7 +31,8 @@ func (s *Set) Fold(nick string) []normalize.Text {
 // Match finds the deciding rules in texts, which must come from Fold. It
 // checks match modes, word boundaries and repeat runs, drops matches that
 // lie inside an Allow match of any view, and merges equal (rule, span)
-// matches of different views into the first one.
+// matches of different views into the first one. Masked letters are
+// matched by a separate pass (see wildcard.go) after the ordinary one.
 func (s *Set) Match(texts []normalize.Text) []Match {
 	var found []Match
 	var allows []Span
@@ -68,6 +69,7 @@ func (s *Set) Match(texts []normalize.Text) []Match {
 			return true
 		})
 	}
+	found, allows = s.matchMasked(texts, found, allows)
 	return dedup(allowed(found, allows))
 }
 

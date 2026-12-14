@@ -95,6 +95,7 @@ type View struct {
 	auto   *ahocorasick.Automaton
 	groups [][]int          // automaton pattern index -> entry indices
 	exact  map[string][]int // folded pattern of Exact rules -> entry indices
+	masked maskIndex        // entries of the masked pass (wildcard.go)
 }
 
 // Set is an immutable compiled rule set. It is safe for concurrent use.
@@ -255,4 +256,5 @@ func (v *View) index() {
 		v.groups[p] = append(v.groups[p], ei)
 	}
 	v.auto = ahocorasick.Build(patterns)
+	v.indexMasked()
 }
