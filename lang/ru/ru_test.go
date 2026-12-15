@@ -380,6 +380,20 @@ func TestDroppedSoftSign(t *testing.T) {
 	}
 }
 
+// TestNumViewPolicyOff checks that a policy for the num view without
+// Numbers makes it a letter view: the codes enter no view.
+func TestNumViewPolicyOff(t *testing.T) {
+	g := newGuard(t, nickguard.WithPacks(ru.Pack()), nickguard.WithViewPolicy("ru", "num", nickguard.ViewPolicy{}))
+	for _, nick := range []string{"ivan228", "ivan1488"} {
+		if d := g.Check(nick); d.Action != rule.None {
+			t.Errorf("Check(%q) = %s, want NONE", nick, d.Action)
+		}
+	}
+	if d := g.Check("сука"); d.Action != rule.Block {
+		t.Errorf("Check(сука) = %s, want BLOCK", d.Action)
+	}
+}
+
 func TestYoAndShortI(t *testing.T) {
 	// хуй is CONTAINS: three runes, so it stays out of the lat view, where
 	// "й" and "и" are the same letter.
