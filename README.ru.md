@@ -206,7 +206,7 @@ nickguard.WithPacks(ru.Pack(), en.Pack())
 | Пакет | Правил | Источники |
 |---|---|---|
 | `lang/ru` | 1421 | русский список LDNOOBW (CC BY 4.0), djantimat (MIT), censor-text/profanity-list (Unlicense), собственный список проекта |
-| `lang/en` | 628 | gosh-darnit, go-profanity-out, go-away (все MIT), два правила `ALLOW` проекта |
+| `lang/en` | 644 | gosh-darnit, go-profanity-out, go-away (все MIT), два правила `ALLOW` и 16 зарезервированных имён проекта |
 
 Каждое правило хранит `source`, `source_url` и `attribution` — откуда оно
 взято. `ru.Pack(ru.WithoutRules())` подключает язык без его правил, чтобы
@@ -220,7 +220,7 @@ nickguard.WithPacks(ru.Pack(), en.Pack())
 | Пакет | Категории |
 |---|---|
 | `ru` | `profanity`, `abuse`, `sexual`, `hate_ethnic`, `hate_lgbt`, `impersonation` |
-| `en` | `profanity`, `abuse`, `sexual`, `hate_ethnic`, `hate_lgbt`, `hate_disability`, `extremism`, `child_abuse` |
+| `en` | `profanity`, `abuse`, `sexual`, `hate_ethnic`, `hate_lgbt`, `hate_disability`, `extremism`, `child_abuse`, `impersonation` |
 
 Все встроенные категории включены по умолчанию. Пакет может объявить
 категорию выключенной по умолчанию (`nickguard.Category{DefaultOff: true}`;
@@ -500,8 +500,13 @@ nickguard dryrun --rules new.csv --nicks nicks.txt --top 50
 
 **Английский пакет**
 
-- 628 правил: 357 `BLOCK`, 210 `REVIEW` и 61 `ALLOW` — из трёх библиотек
-  под MIT и два правила `ALLOW` проекта.
+- 644 правила: 357 `BLOCK`, 210 `REVIEW`, 16 `RESERVED` и 61 `ALLOW` — из
+  трёх библиотек под MIT, два правила `ALLOW` и 16 зарезервированных имён
+  проекта.
+- Зарезервированные служебные имена (`admin`, `moderator`, `support`,
+  `official`, `staff`, `root`, `system`, `bot` и ещё несколько) ловятся только
+  как ник целиком (`EXACT`), в том числе с похожими символами (`ADMlN`,
+  `Supp0rt`): `Admin2024` и `administrator_fan` проходят.
 - Мягкие слова и слова, которые бывают обычными словами или именами, —
   `REVIEW`, а не `BLOCK`.
 - Внутри слитного текста в нижнем регистре ищутся только 12 слов:

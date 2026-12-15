@@ -5,7 +5,9 @@
 //
 // The generated rule files in data/ are produced by tools/enpack; hand
 // additions go to data/manual.csv, which is loaded last and replaces
-// generated rules with the same key.
+// generated rules with the same key. It holds the project's own allow rules
+// and the reserved service and staff names (category impersonation, matched
+// as the whole nickname).
 package en
 
 import (

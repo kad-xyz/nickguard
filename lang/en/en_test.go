@@ -254,3 +254,25 @@ func forbiddenStrings() []string {
 	}
 	return out
 }
+
+// The English pack reserves service and staff names on its own, as whole
+// nicknames only, also when written with lookalikes.
+func TestReservedNames(t *testing.T) {
+	g, err := nickguard.New(nickguard.WithPacks(en.Pack()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, nick := range []string{
+		"ADMlN", "adm1n", "Supp0rt", "MODERATOR", "admin", "official", "staff",
+		"root", "system", "s.u.p.p.o.r.t", "b0t", "helpdesk", "Developer",
+	} {
+		if d := g.Check(nick); d.Action != rule.Reserved {
+			t.Errorf("Check(%q) = %s, want RESERVED; findings %+v", nick, d.Action, d.Findings)
+		}
+	}
+	for _, nick := range []string{"Admin2024", "administrator_fan", "support_team", "rooted", "botanist", "mood", "Mood", "mod", "dev", "Dev", "deev", "Deev"} {
+		if d := g.Check(nick); d.Action == rule.Reserved {
+			t.Errorf("Check(%q) = RESERVED, want no reserved finding: names are reserved as whole nicknames, and mod and dev are not reserved (they would reserve mood and Deev)", nick)
+		}
+	}
+}

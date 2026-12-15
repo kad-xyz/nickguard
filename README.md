@@ -204,7 +204,7 @@ nickguard.WithPacks(ru.Pack(), en.Pack())
 | Pack | Rules | Sources |
 |---|---|---|
 | `lang/ru` | 1421 | LDNOOBW Russian list (CC BY 4.0), djantimat (MIT), censor-text/profanity-list (Unlicense), the project's own list |
-| `lang/en` | 628 | gosh-darnit, go-profanity-out, go-away (all MIT), two allow rules of the project |
+| `lang/en` | 644 | gosh-darnit, go-profanity-out, go-away (all MIT), two allow rules and 16 reserved names of the project |
 
 Each rule keeps `source`, `source_url` and `attribution` of where it came
 from. `ru.Pack(ru.WithoutRules())` connects the language without its rules,
@@ -218,7 +218,7 @@ policies, rules and categories.
 | Pack | Categories |
 |---|---|
 | `ru` | `profanity`, `abuse`, `sexual`, `hate_ethnic`, `hate_lgbt`, `impersonation` |
-| `en` | `profanity`, `abuse`, `sexual`, `hate_ethnic`, `hate_lgbt`, `hate_disability`, `extremism`, `child_abuse` |
+| `en` | `profanity`, `abuse`, `sexual`, `hate_ethnic`, `hate_lgbt`, `hate_disability`, `extremism`, `child_abuse`, `impersonation` |
 
 All built-in categories are on by default. A pack may declare a category off
 by default (`nickguard.Category{DefaultOff: true}`; in the `categories.csv`
@@ -497,8 +497,13 @@ nickguard dryrun --rules new.csv --nicks nicks.txt --top 50
 
 **English pack**
 
-- 628 rules: 357 `BLOCK`, 210 `REVIEW` and 61 `ALLOW`, from three MIT
-  libraries plus two allow rules of the project.
+- 644 rules: 357 `BLOCK`, 210 `REVIEW`, 16 `RESERVED` and 61 `ALLOW`, from
+  three MIT libraries plus two allow rules and 16 reserved names of the
+  project.
+- Reserved service and staff names (`admin`, `moderator`, `support`,
+  `official`, `staff`, `root`, `system`, `bot` and a few more) are matched as
+  the whole nickname only (`EXACT`), with lookalikes (`ADMlN`, `Supp0rt`):
+  `Admin2024` and `administrator_fan` pass.
 - Mild words, and words that are also ordinary words or names, are `REVIEW`,
   not `BLOCK`.
 - Only 12 words are matched inside glued lower-case text: `assfucker`,

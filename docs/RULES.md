@@ -12,7 +12,7 @@ A rule file is CSV with `;` as the separator and a header row.
 pattern;action;match;category;locale;source;source_url;attribution;severity
 spamking;BLOCK;TOKEN;advertising;;own list;;;
 casino;REVIEW;CONTAINS;advertising;;own list;;;
-support;RESERVED;EXACT;impersonation;en;own list;;;
+billing;RESERVED;EXACT;impersonation;en;own list;;;
 dwarf;OFF;TOKEN;;en;;;;
 ```
 
@@ -305,7 +305,9 @@ the broadest rules first.
   blocked, `MagnaCumLaude` and `PeaCock` pass); a whole allowed word that
   stands alone counts as one allowed word even with a capital inside where a
   person sees two words (`TheRapist`, `BigCumBer` pass).
-- **English pack.** 628 rules from three MIT libraries and the project.
+- **English pack.** 644 rules from three MIT libraries and the project;
+  its 16 reserved service names (`admin`, `support`, `moderator`...) match
+  the whole nickname only, so `Admin2024` passes.
   Mild words and words that are also ordinary words or names are `REVIEW`,
   not `BLOCK`. Only 12 long words (`motherfucker`, `sonofabitch`,
   `pornography` and a few more) are matched inside glued lower-case text;

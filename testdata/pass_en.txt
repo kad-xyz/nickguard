@@ -811,6 +811,13 @@ Lena0055
 Olga8055
 2455
 
+# Ordinary words near short reserved names
+mood
+Mood
+moody
+Deev
+deev
+
 # Allowed words next to separators
 Bass_Player
 Mass_Effect
