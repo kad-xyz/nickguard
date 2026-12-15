@@ -2,6 +2,8 @@ package main
 
 import (
 	"bufio"
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -15,12 +17,29 @@ import (
 	"github.com/kad-xyz/nickguard/rule"
 )
 
-// Vocabulary sources of the junction check. The proper names are used when
-// present.
+// dictEnv names a directory that holds the word lists of the junction
+// check as the files "words" and "propernames"; the default is dictDir.
 const (
-	dictWords       = "/usr/share/dict/words"
-	dictPropernames = "/usr/share/dict/propernames"
+	dictEnv = "NICKGUARD_DICT"
+	dictDir = "/usr/share/dict"
 )
+
+// calibratedDicts are the SHA-256 digests of the word lists the promote
+// table was calibrated against, by file name: Webster's Second
+// International ("web2") and the proper names list as macOS ships them in
+// /usr/share/dict, and as FreeBSD keeps them in share/dict (commit
+// 4a65e12dfbaba7193e37fcd2e14fbc20776a78b9 of freebsd-src, which CI
+// downloads). Other lists (the wamerican package of Debian and Ubuntu, for
+// one) know other words, so the table does not hold for them.
+var calibratedDicts = map[string][]string{
+	"words": {
+		"be41ad97963bf8dabedd5871d5d691596175269d540956b0f9965a885c2bbab9", // macOS
+		"92165d95d72a67377e80052b1b9c3d63a4ac402ccd71690c89d949e809738238", // FreeBSD
+	},
+	"propernames": {
+		"626d634b40b1ad9257d0e4f16e155ea87d258dd458e9ccf94fb84bb1b63e585a", // macOS and FreeBSD
+	},
+}
 
 // minPromote is the shortest folded pattern that may become CONTAINS.
 const minPromote = 6
@@ -131,28 +150,53 @@ func readLines(path string) ([]string, error) {
 	return out, s.Err()
 }
 
-// loadVocabulary builds the vocabulary of the junction check: system words
-// of 3 to 9 letters, system proper names when present and the words of the
-// clean corpora, each with its inflected forms. It skips the test when the
-// system word list is missing.
+// loadDict reads the word list name of the directory of dictEnv (dictDir by
+// default) and checks that it is one the promote table was calibrated
+// against. A missing or different list skips the test, unless dictEnv was
+// set: then it fails, since the list was given on purpose.
+func loadDict(t *testing.T, name string) []string {
+	t.Helper()
+	dir, given := os.LookupEnv(dictEnv)
+	if !given || dir == "" {
+		dir = dictDir
+	}
+	stop := t.Skipf
+	if given {
+		stop = t.Fatalf
+	}
+	path := filepath.Join(dir, name)
+	data, err := os.ReadFile(path)
+	if err != nil {
+		stop("the junction check needs %s: %v", path, err)
+	}
+	sum := sha256.Sum256(data)
+	if !slices.Contains(calibratedDicts[name], hex.EncodeToString(sum[:])) {
+		stop("the junction check is calibrated against Webster's Second International (web2) "+
+			"and its proper names list as shipped in /usr/share/dict of macOS; %s is another list "+
+			"(SHA-256 %x); point %s at a directory with the calibrated words and propernames", path, sum, dictEnv)
+	}
+	var out []string
+	for _, l := range strings.Split(string(data), "\n") {
+		if l = strings.TrimSuffix(l, "\r"); l != "" && !strings.HasPrefix(l, "#") {
+			out = append(out, l)
+		}
+	}
+	return out
+}
+
+// loadVocabulary builds the vocabulary of the junction check: words of 3
+// to 9 letters and proper names of the calibrated lists and the words of the
+// clean corpora, each with its inflected forms.
 func loadVocabulary(t *testing.T) vocabulary {
 	t.Helper()
 	v := make(vocabulary)
-	words, err := readLines(dictWords)
-	if err != nil {
-		t.Skipf("junction check needs %s: %v", dictWords, err)
-	}
-	for _, w := range words {
+	for _, w := range loadDict(t, "words") {
 		if n := len(w); n >= 3 && n <= 9 {
 			v.add(w)
 		}
 	}
-	if names, err := readLines(dictPropernames); err == nil {
-		for _, w := range names {
-			v.add(w)
-		}
-	} else {
-		t.Logf("junction check without %s: %v", dictPropernames, err)
+	for _, w := range loadDict(t, "propernames") {
+		v.add(w)
 	}
 	for _, name := range []string{"pass_en.txt", "pass_ru.txt"} {
 		lines, err := readLines(filepath.Join("..", "..", "testdata", name))

@@ -21,6 +21,15 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: ${{ matrix.go }}
+      - name: word lists of the promote table test
+        env:
+          FREEBSD: https://raw.githubusercontent.com/freebsd/freebsd-src/4a65e12dfbaba7193e37fcd2e14fbc20776a78b9/share/dict
+        run: |
+          dir="$RUNNER_TEMP/dict"
+          mkdir -p "$dir"
+          curl -sSfL -o "$dir/words" "$FREEBSD/web2"
+          curl -sSfL -o "$dir/propernames" "$FREEBSD/propernames"
+          echo "NICKGUARD_DICT=$dir" >> "$GITHUB_ENV"
       - name: go vet
         run: go vet ./...
       - name: go test
@@ -68,6 +77,21 @@ jobs:
         run: go test -run '^$' -fuzz '^FuzzSkeletonV1$' -fuzztime 10s .
       - name: FuzzFold
         run: go test -run '^$' -fuzz '^FuzzFold$' -fuzztime 10s .
+
+  postgres-module:
+    name: source/postgres (go 1.23, own go.mod)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+      - name: go vet
+        working-directory: source/postgres
+        run: GOWORK=off go vet ./...
+      - name: go test -race
+        working-directory: source/postgres
+        run: GOWORK=off go test -race ./...
 
   postgres:
     name: source/postgres (integration)
