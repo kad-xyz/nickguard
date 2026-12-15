@@ -173,11 +173,11 @@ every view of every connected pack.
 The Russian `lat` view is coarser, so it admits only `BLOCK` and `RESERVED`
 rules (and `ALLOW`), in every match mode (`huy` and `suka` are caught there by
 `TOKEN` rules); a `CONTAINS` pattern enters it only if it folds to at least 4
-letters. The restriction is checked against the action a rule has after
-`WithCategoryAction`, so a Russian category switched to `REVIEW` leaves the
-`lat` view and its Latin spellings are no longer caught (with
-`WithCategoryAction("impersonation", rule.Review)` the Latin `admin` passes,
-the Cyrillic `админ` gets `REVIEW`). `WithViewPolicy` changes these limits;
+letters. This is a property of the rule: it is checked against the action
+written in the rule, and `WithCategoryAction` changes only the action that is
+reported. With `WithCategoryAction("impersonation", rule.Review)` both the
+Latin `admin` and the Cyrillic `админ` get `REVIEW`; a `REVIEW` rule raised to
+`BLOCK` stays out of `lat` (`лох` is blocked, `loh` passes). `WithViewPolicy` changes these limits;
 `WithNormalize` switches single normalization steps off.
 
 **Repeats.** Repeated letters are collapsed in both the pattern and the

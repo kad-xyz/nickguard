@@ -9,7 +9,8 @@ import (
 // WithViewPolicy replaces it.
 type ViewPolicy struct {
 	// Actions lists the deciding actions allowed in the view; empty means
-	// all. Allow rules always enter.
+	// all. A rule is admitted by its own action, whatever WithCategoryAction
+	// makes of it. Allow rules always enter.
 	Actions []rule.Action
 	// MinContains is the minimum folded pattern length of a Contains rule;
 	// 0 means no limit.

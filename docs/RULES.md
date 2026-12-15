@@ -148,10 +148,12 @@ is dropped with a warning in `ReloadInfo.Warnings`.
 Views can restrict what enters them. The Russian `lat` view, which
 transliterates Cyrillic into Latin, admits only `BLOCK`, `RESERVED` and
 `ALLOW` rules, in any match mode, and `CONTAINS` rules only if the folded
-pattern has at least 4 letters. The restriction is checked against the
-action a rule has after `WithCategoryAction`: a Russian rule whose category
-is switched to `REVIEW` leaves the `lat` view, so its Latin spellings are no
-longer caught. `nickguard.WithViewPolicy` changes these limits.
+pattern has at least 4 letters. This is a property of the rule: it is
+checked against the action written in the rule, not against the action
+`WithCategoryAction` gives it, which changes only what a match reports. A
+Russian category softened to `REVIEW` keeps its Latin spellings, and a
+`REVIEW` rule raised to `BLOCK` stays out of the `lat` view.
+`nickguard.WithViewPolicy` changes these limits.
 
 ## Layers
 

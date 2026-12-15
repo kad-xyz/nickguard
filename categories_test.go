@@ -4,6 +4,8 @@ import (
 	"testing"
 
 	"github.com/kad-xyz/nickguard"
+	"github.com/kad-xyz/nickguard/lang/en"
+	"github.com/kad-xyz/nickguard/lang/ru"
 	"github.com/kad-xyz/nickguard/rule"
 )
 
@@ -93,4 +95,39 @@ func TestAllowIgnoresCategoryFilter(t *testing.T) {
 	g := newGuard(t, nickguard.WithOnlyCategories("profanity"))
 	expectAction(t, g, "оскорблять", rule.None)
 	expectAction(t, g, "оскорблять_хуй", rule.Block)
+}
+
+// Which views a rule enters is a property of the rule: it is decided by the
+// rule's own action, and WithCategoryAction changes only the action that is
+// reported. A softened category keeps its Latin spellings in the Russian lat
+// view, and a raised one does not bring Review rules into it.
+func TestCategoryActionKeepsViewAdmission(t *testing.T) {
+	packs := func(opts ...nickguard.Option) *nickguard.Guard {
+		t.Helper()
+		g, err := nickguard.New(append([]nickguard.Option{nickguard.WithPacks(ru.Pack(), en.Pack())}, opts...)...)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return g
+	}
+
+	g := packs(nickguard.WithCategoryAction("impersonation", rule.Review))
+	expectAction(t, g, "admin", rule.Review)
+	expectAction(t, g, "админ", rule.Review)
+
+	g = packs(nickguard.WithCategoryAction("abuse", rule.Review))
+	expectAction(t, g, "suka", rule.Review)
+	expectAction(t, g, "сука", rule.Review)
+
+	g = packs(nickguard.WithCategoryAction("profanity", rule.Review))
+	expectAction(t, g, "huy", rule.Review)
+	expectAction(t, g, "хуй", rule.Review)
+
+	// "лох" (abuse) and "хрен" (profanity) are Review rules: raised to
+	// Block they block the Cyrillic word but stay out of the lat view.
+	g = packs(nickguard.WithCategoryAction("abuse", rule.Block), nickguard.WithCategoryAction("profanity", rule.Block))
+	expectAction(t, g, "лох", rule.Block)
+	expectAction(t, g, "хрен", rule.Block)
+	expectAction(t, g, "loh", rule.None)
+	expectAction(t, g, "hren", rule.None)
 }

@@ -32,8 +32,9 @@ type Policy struct {
 	MinContains int
 }
 
-// admits reports whether a rule with the effective action a, match mode m
-// and folded length n enters a view with this policy.
+// admits reports whether a rule with its own action a (as declared, before
+// any category override), match mode m and folded length n enters a view
+// with this policy.
 func (p Policy) admits(a rule.Action, m rule.MatchMode, n int) bool {
 	if m == rule.Contains && p.MinContains > 0 && n < p.MinContains {
 		return false
@@ -204,7 +205,9 @@ func Build(c Config) (*Set, []Warning) {
 				single = true
 				continue
 			}
-			if !policies[vi].admits(list[i].action, r.Match, n) {
+			// Admission is a property of the rule: its own action decides,
+			// the effective action only changes what a match reports.
+			if !policies[vi].admits(r.Action, r.Match, n) {
 				continue
 			}
 			v.ByLen[n] = append(v.ByLen[n], len(v.Entries))
