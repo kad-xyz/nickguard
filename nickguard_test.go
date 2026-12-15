@@ -492,30 +492,28 @@ func TestCheckAllowCaseChange(t *testing.T) {
 	}
 }
 
-// Allocations of Check on dcc655a, before lookalikes were read at word
-// boundaries, for nicknames whose candidates are rejected by a boundary
-// between two real letters ("class" for "ass", "HelloWorld" for "low").
-// Measured with testing.AllocsPerRun; the boundary test between real
-// letters must not add to them.
-const (
-	allocsClassBefore      = 36
-	allocsHelloWorldBefore = 38
-)
-
+// A candidate rejected by a boundary between two real letters ("class"
+// for "ass", "HelloWorld" for "low") costs no allocation: Check allocates
+// as much as for a nickname of the same shape with no candidate at all,
+// measured in the same process so that the figure does not depend on the
+// Go version.
 func TestCheckAllocsWithoutLookalikes(t *testing.T) {
 	g := guardWith(t,
 		r("ass", rule.Token, rule.Block, "profanity", ""),
 		r("low", rule.Token, rule.Block, "profanity", ""),
 	)
-	for nick, limit := range map[string]float64{
-		"class":      allocsClassBefore,
-		"HelloWorld": allocsHelloWorldBefore,
+	for nick, baseline := range map[string]string{
+		"class":      "cross",
+		"HelloWorld": "HellaWorld",
 	} {
-		if d := g.Check(nick); d.Action != rule.None {
-			t.Fatalf("Check(%q) = %s, want NONE", nick, d.Action)
+		for _, n := range []string{nick, baseline} {
+			if d := g.Check(n); d.Action != rule.None {
+				t.Fatalf("Check(%q) = %s, want NONE", n, d.Action)
+			}
 		}
-		if got := testing.AllocsPerRun(100, func() { g.Check(nick) }); got > limit {
-			t.Errorf("Check(%q): %v allocations, want at most %v", nick, got, limit)
+		want := testing.AllocsPerRun(100, func() { g.Check(baseline) })
+		if got := testing.AllocsPerRun(100, func() { g.Check(nick) }); got > want {
+			t.Errorf("Check(%q): %v allocations, want at most %v (as for %q)", nick, got, want, baseline)
 		}
 	}
 }
@@ -645,8 +643,8 @@ func TestCheckLongNick(t *testing.T) {
 	nick := strings.Repeat("ab_", 33334)
 	start := time.Now()
 	d := g.Check(nick)
-	if el := time.Since(start); el > 200*time.Millisecond {
-		t.Errorf("Check of %d runes took %v, want under 200ms", len([]rune(nick)), el)
+	if el := time.Since(start); el > maskedTimeLimit {
+		t.Errorf("Check of %d runes took %v, want under %v", len([]rune(nick)), el, maskedTimeLimit)
 	}
 	if d.Action != rule.None {
 		t.Errorf("Action = %s, want NONE", d.Action)
