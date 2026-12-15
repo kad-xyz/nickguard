@@ -71,6 +71,16 @@ const (
 	maxReloadGap = time.Second
 )
 
+// errNotCreated is returned by the methods of a Guard that New did not
+// create: the zero value or a nil pointer.
+var errNotCreated = errors.New("nickguard: Guard not created by New")
+
+// created reports whether New created g: New stores the first set before
+// it returns the Guard.
+func (g *Guard) created() bool {
+	return g != nil && g.state.Load() != nil
+}
+
 // reloader is the reload state of a Guard.
 type reloader struct {
 	mu    sync.Mutex // serializes reloads
@@ -137,6 +147,9 @@ func warnStrings(ws []compile.Warning) []string {
 // reload, or the set cannot be built, the old set stays in place. Reload is
 // safe for concurrent use; reloads run one at a time.
 func (g *Guard) Reload(ctx context.Context) error {
+	if !g.created() {
+		return errNotCreated
+	}
 	if ctx == nil {
 		ctx = context.Background()
 	}
@@ -299,6 +312,9 @@ func (g *Guard) pollInterval(s Source) (d time.Duration) {
 // to the OnReload handler and retried at the next request. Run may be
 // called before or after the first Reload.
 func (g *Guard) Run(ctx context.Context) error {
+	if !g.created() {
+		return errNotCreated
+	}
 	if ctx == nil {
 		ctx = context.Background()
 	}

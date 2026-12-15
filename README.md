@@ -56,7 +56,12 @@ fmt.Println(g.Check("Scunthorpe").Action)
 
 Imports: `github.com/kad-xyz/nickguard`, `.../form`, `.../lang/ru`,
 `.../lang/en`. `Check` never panics, whatever the input, invalid UTF-8
-included. `Check`, `SkeletonV1` and `Reload` are safe for concurrent use.
+included (a panic in a check of your own is not recovered and reaches the
+caller). `Check`, `SkeletonV1` and `Reload` are safe for concurrent use.
+Work and memory grow linearly with the length of the nickname, with a large
+factor: about 600 MB is allocated for 1 MB of input, so limit the length
+before calling `Check` (`form.Length` reports a long nickname, but only
+after the check has run).
 
 ## Decisions
 

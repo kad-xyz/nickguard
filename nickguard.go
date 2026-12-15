@@ -29,7 +29,8 @@ type Input struct {
 }
 
 // Check is a custom check. It runs on every nickname and must be safe for
-// concurrent use.
+// concurrent use. A panic in a check is not recovered: it propagates to the
+// caller of Guard.Check.
 type Check interface {
 	Check(in *Input) []Finding
 }
@@ -131,9 +132,22 @@ func (g *Guard) compileConfig(layers [][]rule.Rule) compile.Config {
 	}
 }
 
-// Check checks a nickname. It never panics and is safe for concurrent use.
+// Check checks a nickname. It does not panic on any input, though a panic
+// in a custom check propagates, and it is safe for concurrent use. A Guard
+// not created by New returns an empty decision.
+//
+// Work and memory grow linearly with the length of the nickname, with a
+// large factor: about 600 MB is allocated for 1 MB of input. Limit the
+// length before calling Check; form.Length reports a long nickname, but
+// only after the work is done.
 func (g *Guard) Check(nick string) Decision {
+	if g == nil {
+		return Decision{Nick: nick}
+	}
 	st := g.state.Load()
+	if st == nil {
+		return Decision{Nick: nick}
+	}
 	set := st.set
 
 	texts := set.Fold(nick)
