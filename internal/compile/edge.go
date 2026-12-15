@@ -10,6 +10,7 @@ import (
 // boundary tests need, computed on first use.
 type scan struct {
 	t     *normalize.Text
+	view  *normalize.View // the view that folded t; nil for none
 	edges *edges
 }
 
@@ -193,4 +194,54 @@ func (s *Set) boundary(sc *scan, sp Span, inside, outside int) bool {
 		return true
 	}
 	return inner >= 0 && letterChange(orig, inner, outer)
+}
+
+// afterDropped walks from the original rune out, the first one after a
+// match, over the runes the view drops ("ь" in lat): such a rune does not
+// end the word, so the boundary is looked for after it, and the span then
+// takes it in, as the views that keep it report it ("сукаь", "блядь"). A
+// match spelled out letter by letter (spelled set) also steps over the
+// separators before a dropped rune ("б_л_я_д_ь"). It returns the rune to
+// test the boundary against and the last dropped rune, or -1.
+func (s *Set) afterDropped(sc *scan, out int, spelled bool) (int, int) {
+	orig := sc.t.Orig
+	last := -1
+	for out < len(orig) {
+		k := out
+		if spelled {
+			for k < len(orig) && !unicode.IsLetter(orig[k]) && !unicode.IsNumber(orig[k]) {
+				k++
+			}
+		}
+		if k >= len(orig) || !s.dropped(sc.view, orig[k]) {
+			break
+		}
+		last = k
+		out = s.after(orig, k+1)
+	}
+	return out, last
+}
+
+// masked reports whether the occurrence [start, end) of t has a masked
+// rune.
+func masked(t *normalize.Text, start, end int) bool {
+	for k := start; k < end; k++ {
+		if t.Wild[k] {
+			return true
+		}
+	}
+	return false
+}
+
+// dropped reports whether the view v folds the original rune r into
+// nothing.
+func (s *Set) dropped(v *normalize.View, r rune) bool {
+	if v == nil || len(v.Map) == 0 {
+		return false
+	}
+	if s.Options.Lower {
+		r = unicode.ToLower(r)
+	}
+	rep, ok := v.Map[r]
+	return ok && rep == ""
 }

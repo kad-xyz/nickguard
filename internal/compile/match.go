@@ -38,7 +38,7 @@ func (s *Set) Match(texts []normalize.Text) []Match {
 	var allows []Span
 	scans := make([]scan, min(len(texts), len(s.Views)))
 	for vi := range scans {
-		scans[vi] = scan{t: &texts[vi]}
+		scans[vi] = scan{t: &texts[vi], view: s.Views[vi].View}
 	}
 	for vi := range scans {
 		v := &s.Views[vi]
@@ -164,8 +164,17 @@ func (s *Set) accept(e *Entry, sc *scan, start, end int) (Span, bool) {
 	if m != rule.Suffix && !s.boundary(sc, sp, sp.Start, s.before(t.Orig, sp.Start)) {
 		return Span{}, false
 	}
-	if m != rule.Prefix && !s.boundary(sc, sp, sp.End-1, s.after(t.Orig, sp.End)) {
-		return Span{}, false
+	if m != rule.Prefix {
+		out, drop := s.after(t.Orig, sp.End), -1
+		if !masked(t, start, end) {
+			out, drop = s.afterDropped(sc, out, start < last && t.SepBefore[last])
+		}
+		if !s.boundary(sc, sp, sp.End-1, out) {
+			return Span{}, false
+		}
+		if drop >= 0 {
+			sp.End = drop + 1
+		}
 	}
 	return sp, true
 }
