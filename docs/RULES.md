@@ -17,8 +17,12 @@ dwarf;OFF;TOKEN;;en;;;;
 ```
 
 - The header is required. Columns are found by name, in any order; names
-  ignore case and surrounding spaces. Unknown columns are ignored, so a file
-  can carry notes for people.
+  ignore case and surrounding spaces.
+- Column names without a prefix are reserved for the format: a later
+  version may add columns. Keep notes for people in columns whose name
+  starts with `x_` (`x_note`, `x_ticket`); the parser ignores them. An
+  unknown column without the prefix is ignored too for now, but do not rely
+  on it.
 - `pattern`, `action` and `match` are required columns; the rest are
   optional.
 - A leading UTF-8 byte order mark is skipped.

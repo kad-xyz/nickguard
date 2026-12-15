@@ -50,8 +50,11 @@ func (e *ParseError) Error() string {
 }
 
 // ParseCSV reads rules from a semicolon-separated file with a header row.
-// A leading UTF-8 BOM is skipped, columns are found by header name and
-// unknown columns are ignored. The pattern, action and match columns are
+// A leading UTF-8 BOM is skipped and columns are found by header name.
+// Column names without the "x_" prefix are reserved for the format; notes
+// for people belong in columns whose name starts with "x_". Unknown columns
+// are ignored, with or without the prefix, but a later version may give
+// meaning to an unprefixed name. The pattern, action and match columns are
 // required; severity is optional. Patterns are trimmed and lower-cased.
 //
 // All problems are reported together via errors.Join; each one is a

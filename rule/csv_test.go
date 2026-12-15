@@ -28,9 +28,12 @@ func TestParseCSVBOMAndCRLF(t *testing.T) {
 	}
 }
 
+// Columns are found by name in any order. Notes go into columns whose name
+// starts with "x_"; an unknown column without the prefix is ignored too for
+// now, though such names are reserved for the format.
 func TestParseCSVColumnOrderAndUnknownColumn(t *testing.T) {
-	in := "note;locale;match;pattern;action;category\n" +
-		"whatever;en;PREFIX;  Shit ;review;profanity\n"
+	in := "x_note;note;locale;match;pattern;action;category\n" +
+		"why;whatever;en;PREFIX;  Shit ;review;profanity\n"
 	got, err := ParseCSV(strings.NewReader(in))
 	if err != nil {
 		t.Fatalf("ParseCSV error: %v", err)
