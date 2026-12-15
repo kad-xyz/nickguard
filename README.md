@@ -146,10 +146,11 @@ where every piece between separators is one letter: `f_u_c_k` and `a_ss`
 match, `as_s` and `pen_is_land` do not.
 
 **Layers.** The rules of the packs come first, then each source in the order
-of `WithSources`. A later rule with the same key replaces an earlier one, so a
-file or a table can switch off or change a built-in rule without a new
-release of the library. The file format and how to write rules are in
-[docs/RULES.md](docs/RULES.md).
+of `WithSources`. A later rule with the same key replaces an earlier one (the
+key ignores the case of the pattern and spaces around the pattern and the
+locale), so a file or a table can switch off or change a built-in rule
+without a new release of the library. The file format and how to write
+rules are in [docs/RULES.md](docs/RULES.md).
 
 ## Matching
 

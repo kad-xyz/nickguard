@@ -1,6 +1,9 @@
 package rule
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestParseAction(t *testing.T) {
 	tests := []struct {
@@ -168,5 +171,28 @@ func TestRuleKey(t *testing.T) {
 	want := Key{Locale: "en", Pattern: "ass", Match: Token}
 	if got := r.Key(); got != want {
 		t.Errorf("Key() = %+v, want %+v", got, want)
+	}
+}
+
+// The key is canonical in the way ParseCSV reads a row: the pattern is
+// trimmed and lower-cased, the locale trimmed, so a rule built in Go or
+// read from a database replaces the rule a CSV file would.
+func TestKeyIsCanonical(t *testing.T) {
+	want := Key{Locale: "en", Pattern: "fuck", Match: Token}
+	for _, r := range []Rule{
+		{Pattern: "fuck", Locale: "en", Match: Token},
+		{Pattern: "Fuck", Locale: "en", Match: Token},
+		{Pattern: " FUCK\t", Locale: " en ", Match: Token},
+	} {
+		if got := r.Key(); got != want {
+			t.Errorf("Key of %+v = %+v, want %+v", r, got, want)
+		}
+	}
+	parsed, err := ParseCSV(strings.NewReader("pattern;action;match;locale\n Fuck ;OFF;TOKEN; en \n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := parsed[0].Key(); got != want {
+		t.Errorf("Key of the parsed rule = %+v, want %+v", got, want)
 	}
 }

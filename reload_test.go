@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/kad-xyz/nickguard"
+	"github.com/kad-xyz/nickguard/lang/en"
 	"github.com/kad-xyz/nickguard/rule"
 )
 
@@ -522,5 +523,29 @@ func TestRunWithoutSourcesBlocks(t *testing.T) {
 	defer cancel()
 	if err := g.Run(ctx); !errors.Is(err, context.DeadlineExceeded) {
 		t.Fatalf("Run returned %v, want context.DeadlineExceeded", err)
+	}
+}
+
+// A source's rules replace the built-in rules with the same canonical key:
+// a pattern in another case or with surrounding spaces, or a locale with
+// spaces, still names the built-in rule.
+func TestSourceRuleKeyIsCanonical(t *testing.T) {
+	src := newStub("s",
+		rule.Rule{Pattern: "Fuck", Action: rule.Off, Match: rule.Token, Locale: "en"},
+		rule.Rule{Pattern: "shit ", Action: rule.Off, Match: rule.Token, Locale: " en"},
+		rule.Rule{Pattern: "Cunt", Action: rule.Review, Match: rule.Token, Category: "sexual", Locale: "en"},
+	)
+	g, err := nickguard.New(nickguard.WithPacks(en.Pack()), nickguard.WithSources(src))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := g.Reload(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	expectAction(t, g, "fuck", rule.None)
+	expectAction(t, g, "shit", rule.None)
+	d := expectAction(t, g, "cunt", rule.Review)
+	if len(d.Findings) != 1 {
+		t.Errorf("Check(%q): want one finding, got %+v", "cunt", d.Findings)
 	}
 }

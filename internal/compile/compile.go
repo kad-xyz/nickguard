@@ -4,6 +4,7 @@ package compile
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/kad-xyz/nickguard/internal/ahocorasick"
 	"github.com/kad-xyz/nickguard/normalize"
@@ -174,8 +175,8 @@ func Build(c Config) (*Set, []Warning) {
 			action = a
 		}
 		views := allViews
-		if r.Locale != "" {
-			v, ok := packViews[r.Locale]
+		if loc := strings.TrimSpace(r.Locale); loc != "" {
+			v, ok := packViews[loc]
 			if !ok {
 				warns = append(warns, Warning{Rule: r, Msg: fmt.Sprintf("locale %q is not connected", r.Locale)})
 				continue

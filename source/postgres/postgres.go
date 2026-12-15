@@ -147,9 +147,9 @@ func (s *Source) Load(ctx context.Context) ([]rule.Rule, error) {
 		if err != nil {
 			return nil, fmt.Errorf("postgres: %s row id %d: %w", s.table, id, err)
 		}
-		r.Source = deref(source)
-		r.SourceURL = deref(sourceURL)
-		r.Attribution = deref(attribution)
+		r.Source = strings.TrimSpace(deref(source))
+		r.SourceURL = strings.TrimSpace(deref(sourceURL))
+		r.Attribution = strings.TrimSpace(deref(attribution))
 		rules = append(rules, r)
 	}
 	if err := rows.Err(); err != nil {
@@ -271,7 +271,8 @@ func (s *Source) check(ctx context.Context) error {
 	return nil
 }
 
-// toRule converts the columns of one row into a rule.
+// toRule converts the columns of one row into a rule. Values are trimmed
+// and the pattern lower-cased, as rule.ParseCSV reads a CSV row.
 func toRule(pattern, action, match, category, locale string, severity int16) (rule.Rule, error) {
 	a, err := rule.ParseAction(action)
 	if err != nil {
@@ -285,9 +286,9 @@ func toRule(pattern, action, match, category, locale string, severity int16) (ru
 		return rule.Rule{}, fmt.Errorf("severity %d out of range 0..%d", severity, rule.MaxSeverity)
 	}
 	return rule.Rule{
-		Pattern:  pattern,
-		Category: category,
-		Locale:   locale,
+		Pattern:  strings.ToLower(strings.TrimSpace(pattern)),
+		Category: strings.TrimSpace(category),
+		Locale:   strings.TrimSpace(locale),
 		Action:   a,
 		Match:    m,
 		Severity: rule.Severity(severity),

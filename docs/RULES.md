@@ -173,8 +173,10 @@ bastard;REVIEW;TOKEN;profanity;en
 ```
 
 The first line switches off the built-in English `dwarf` rule; the second
-turns `bastard` from `BLOCK` into `REVIEW`. The key must match exactly,
-including the locale and the match mode: `nickguard check --json <nickname>`
+turns `bastard` from `BLOCK` into `REVIEW`. The key must match, including
+the locale and the match mode; the case of the pattern and spaces around the
+pattern and the locale do not matter, wherever the rule comes from (a file,
+a table or Go code): `nickguard check --json <nickname>`
 prints the pattern, match mode and locale of every rule that fired.
 
 To switch off a whole category rather than single rules, use the category

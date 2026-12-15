@@ -141,7 +141,9 @@ type Rule struct {
 }
 
 // Key identifies a rule across sources: a later rule with the same key
-// replaces an earlier one.
+// replaces an earlier one. It is canonical: the pattern is trimmed and
+// lower-cased and the locale trimmed, as ParseCSV reads them, so a rule
+// built in Go or read from a database has the key of the same CSV rule.
 type Key struct {
 	Locale  string
 	Pattern string
@@ -150,5 +152,9 @@ type Key struct {
 
 // Key returns the identity of the rule.
 func (r Rule) Key() Key {
-	return Key{Locale: r.Locale, Pattern: r.Pattern, Match: r.Match}
+	return Key{
+		Locale:  strings.TrimSpace(r.Locale),
+		Pattern: strings.ToLower(strings.TrimSpace(r.Pattern)),
+		Match:   r.Match,
+	}
 }
