@@ -232,6 +232,97 @@ func TestViewLatMinContains(t *testing.T) {
 	}
 }
 
+// TestViewCyrLatinI checks that the cyr view reads the Latin "i" and the
+// Ukrainian "і", visual twins, as "и".
+func TestViewCyrLatinI(t *testing.T) {
+	g := newGuard(t, nickguard.WithPacks(synthetic(
+		mk("хуи", rule.Block, rule.Token, "profanity"),
+		mk("суки", rule.Review, rule.Token, "abuse"),
+	)))
+	for nick, want := range map[string]rule.Action{
+		"xyi":  rule.Block,  // Latin x, y, i
+		"хуi":  rule.Block,  // Latin i after Cyrillic
+		"хуі":  rule.Block,  // Ukrainian і
+		"XYI":  rule.Block,  // upper case
+		"cyki": rule.Review, // a Review rule, outside lat and mix
+	} {
+		d := g.Check(nick)
+		if d.Action != want || !hasView(d, "cyr") {
+			t.Errorf("Check(%q) = %s, want %s from the cyr view; findings %+v", nick, d.Action, want, d.Findings)
+		}
+	}
+}
+
+// TestViewMix checks the mix view: Latin transliteration with the readings
+// that lat does not take, so that one word may mix transliteration with
+// look-alikes and with digits for Cyrillic letters.
+func TestViewMix(t *testing.T) {
+	g := newGuard(t, nickguard.WithPacks(synthetic(
+		mk("хуи", rule.Block, rule.Token, "profanity"),
+		mk("сука", rule.Block, rule.Token, "abuse"),
+		mk("мудак", rule.Block, rule.Token, "abuse"),
+		mk("пизд", rule.Block, rule.Contains, "profanity"),
+		mk("бляд", rule.Block, rule.Contains, "profanity"),
+		mk("блять", rule.Block, rule.Token, "profanity"),
+		mk("заебал", rule.Block, rule.Token, "profanity"),
+		mk("член", rule.Block, rule.Token, "profanity"),
+		mk("дурак", rule.Review, rule.Token, "abuse"),
+	)))
+	for _, nick := range []string{
+		"hyi", "MyHyi", "my_hyi", "h.y.i", "hyi123", "HYI", "hhyyii", // h transliterated, y a look-alike
+		"mydak", "syka", "5yka", // y as у
+		"pi3da", "p1zd", "3aebal", // 3 as з
+		"bl9t", "бл9ть", "bl9d", // 9 as я
+		"6lyat", "blyat", // 6 as б, "ya" as я
+		"4len", // 4 as ч
+	} {
+		d := g.Check(nick)
+		if d.Action != rule.Block {
+			t.Errorf("Check(%q) = %s, want BLOCK", nick, d.Action)
+			continue
+		}
+		if !hasView(d, "mix") && !hasView(d, "cyr") && !hasView(d, "lat") {
+			t.Errorf("Check(%q): no finding from a ru view", nick)
+		}
+	}
+	for _, nick := range []string{"hyi", "mydak", "pi3da", "bl9t", "бл9ть", "3aebal", "4len"} {
+		if d := g.Check(nick); !hasView(d, "mix") {
+			t.Errorf("Check(%q): no finding from the mix view; findings %+v", nick, d.Findings)
+		}
+	}
+
+	// Review rules do not take part in the mix view.
+	if d := g.Check("dyrak"); d.Action != rule.None {
+		t.Errorf("Check(dyrak) = %s, want NONE", d.Action)
+	}
+}
+
+// TestViewMixMinContains checks that short Contains rules stay out of mix.
+func TestViewMixMinContains(t *testing.T) {
+	g := newGuard(t, nickguard.WithPacks(synthetic(
+		mk("хуй", rule.Block, rule.Contains, "profanity"), // "хуи": 3 runes in mix
+	)))
+	for _, nick := range []string{"hyi", "superhyi"} {
+		if d := g.Check(nick); d.Action != rule.None {
+			t.Errorf("Check(%q) = %s, want NONE", nick, d.Action)
+		}
+	}
+}
+
+// TestViewMixOneFinding checks that a word found by several views with the
+// same rule and the same span is reported once.
+func TestViewMixOneFinding(t *testing.T) {
+	g := newGuard(t, nickguard.WithPacks(synthetic(
+		mk("сука", rule.Block, rule.Token, "abuse"),
+	)))
+	for _, nick := range []string{"suka", "cyka", "сука"} {
+		d := g.Check(nick)
+		if d.Action != rule.Block || len(d.Findings) != 1 {
+			t.Errorf("Check(%q) = %s with findings %+v, want one BLOCK finding", nick, d.Action, d.Findings)
+		}
+	}
+}
+
 func TestYoAndShortI(t *testing.T) {
 	// хуй is CONTAINS: three runes, so it stays out of the lat view, where
 	// "й" and "и" are the same letter.
@@ -268,18 +359,23 @@ func TestPackShape(t *testing.T) {
 	for _, v := range p.Language.Views {
 		names = append(names, v.Name)
 	}
-	if !slices.Equal(names, []string{"cyr", "lat"}) {
-		t.Errorf("views = %v, want [cyr lat]", names)
+	if !slices.Equal(names, []string{"cyr", "lat", "mix"}) {
+		t.Errorf("views = %v, want [cyr lat mix]", names)
 	}
-	lat, ok := p.Policies["lat"]
-	if !ok || !slices.Equal(lat.Actions, []rule.Action{rule.Block, rule.Reserved}) || lat.MinContains != 4 {
-		t.Errorf("Policies[lat] = %+v, %v; want Block and Reserved, MinContains 4", lat, ok)
+	for _, name := range []string{"lat", "mix"} {
+		pol, ok := p.Policies[name]
+		if !ok || !slices.Equal(pol.Actions, []rule.Action{rule.Block, rule.Reserved}) || pol.MinContains != 4 {
+			t.Errorf("Policies[%s] = %+v, %v; want Block and Reserved, MinContains 4", name, pol, ok)
+		}
 	}
 	if !p.Language.Alphabet('й') || !p.Language.Alphabet('ё') || p.Language.Alphabet('a') {
 		t.Error("Alphabet: want й and ё in, Latin a out")
 	}
 	if p.Language.Fold['ё'] != 'е' {
 		t.Error("Fold: want ё → е")
+	}
+	if p.Language.Fold['і'] != 'и' {
+		t.Error("Fold: want і → и")
 	}
 }
 
@@ -337,6 +433,12 @@ func TestNicks(t *testing.T) {
 	}
 	// Cyrillic words whose Latin transliterations fold alike in lat.
 	for _, nick := range []string{"хуйло", "хуило", "злоебучий", "zloebuchy", "дрочит", "дрочить"} {
+		if d := g.Check(nick); d.Action != rule.Block {
+			t.Errorf("Check(%q) = %s, want BLOCK", nick, d.Action)
+		}
+	}
+	// Transliteration mixed with look-alikes and digits for Cyrillic letters.
+	for _, nick := range []string{"hyi", "xyi", "my_hyi", "MyHyi", "h.y.i", "hyi123", "mydak", "syka", "pi3da", "bl9t", "бл9ть"} {
 		if d := g.Check(nick); d.Action != rule.Block {
 			t.Errorf("Check(%q) = %s, want BLOCK", nick, d.Action)
 		}

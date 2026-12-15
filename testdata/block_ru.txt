@@ -7,10 +7,10 @@
 # standing for one letter); corpus_test.go checks them while
 # maskedLetters is true.
 #
-# Accepted misses: a digit standing for a Cyrillic letter in Latin text is
-# not read as that letter ("3aebal": the lat view reads 3 as "e", not as
-# "з"), and "ё" written as "yo" is not caught ("dolboyob": "ё" folds to
-# "е", which the lat view spells "e").
+# Accepted misses: a word that needs a third reading besides those of the
+# cyr, lat and mix views ("cyк4", "syk4", "myd4k": the mix view reads 4 as
+# "ч", not as "а"; "mydac": c is "с" there; "yebal": "ye" is "уе"; "za1upa":
+# 1 is "и", not "л").
 
 # Plain words
 хуй	profanity
@@ -341,6 +341,83 @@ pidor@home	hate_lgbt
 suka4ever	abuse
 suka4you	abuse
 sukA4ever	abuse
+
+# Mixed spellings: transliteration with look-alikes in one word ("hyi": h
+# transliterated, y a look-alike), with digits for Cyrillic letters
+# ("pi3da", "bl9t", "4urka") or with Cyrillic letters ("бл9ть")
+hyi	profanity
+xyi	profanity
+Hyi	profanity
+HYI	profanity
+my_hyi	profanity
+MyHyi	profanity
+h.y.i	profanity
+h_y_i	profanity
+hyi123	profanity
+hhyyii	profanity
+hyyyi	profanity
+xyi_bot	profanity
+Xyi	profanity
+хуi	profanity
+хуі	profanity
+hyilo	profanity
+xyilo	profanity
+nahyi	profanity
+pohyi	profanity
+nihyi	profanity
+dohyi	profanity
+hyesos	profanity
+hyeta	profanity
+hyev	profanity
+hyinya	profanity
+hyyak	profanity
+hyya	profanity
+mydak	abuse
+MYDAK	abuse
+m_y_d_a_k	abuse
+myydaak	abuse
+mydak777	abuse
+myдак	abuse
+MyDak	abuse
+syka	abuse
+SYKA	abuse
+s_y_k_a	abuse
+sykaaa	abuse
+syka_blyat	abuse
+5yka	abuse
+$yka	abuse
+pi3da	profanity
+Pi3Da	profanity
+p_i_3_d_a	profanity
+pi3dec	profanity
+pi3da_bot	profanity
+p1z3da	profanity
+bl9t	profanity
+BL9T	profanity
+b_l_9_t	profanity
+bl9d	profanity
+bl9dina	profanity
+бл9ть	profanity
+бл9дь	profanity
+бл9	profanity
+6l9t	profanity
+6lyat	profanity
+3aebal	profanity
+3ae6al	profanity
+4urka	hate_ethnic
+4yrka	hate_ethnic
+ha4	hate_ethnic
+muda4ok	abuse
+zalypa	profanity
+chyrka	hate_ethnic
+yeban	abuse
+dolboyob	abuse
+ebyt	profanity
+ebyn	profanity
+xyesos	profanity
+zayoba	profanity
+yobar	profanity
+uyeban	abuse
 
 #!masked
 # Masked letters: one "*" or "?" per letter, at most half of the word

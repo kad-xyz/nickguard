@@ -10,10 +10,11 @@ import (
 const (
 	viewCyr = "cyr" // visual: look-alike Latin letters, digits and symbols to Cyrillic
 	viewLat = "lat" // transliteration: Cyrillic to Latin, ambiguous spellings merged
+	viewMix = "mix" // mixed: Latin to Cyrillic, ambiguous letters and digits read the other way than lat
 )
 
 // minContainsLat is the shortest folded CONTAINS pattern that takes part in
-// the lat view, which is coarser than cyr.
+// the lat and mix views, which are coarser than cyr.
 const minContainsLat = 4
 
 // isAlphabet reports whether r is a letter of the Russian alphabet. Such
@@ -22,16 +23,20 @@ func isAlphabet(r rune) bool {
 	return (r >= 'а' && r <= 'я') || (r >= 'А' && r <= 'Я') || r == 'ё' || r == 'Ё'
 }
 
-// foldTable merges letters that Russian writing uses interchangeably.
-var foldTable = map[rune]rune{'ё': 'е'}
+// foldTable merges letters that Russian writing uses interchangeably, and
+// the Ukrainian and Belarusian "і" (which also stands for "ї" once its
+// diaeresis is stripped) with its Russian counterpart "и".
+var foldTable = map[rune]rune{'ё': 'е', 'і': 'и'}
 
 // cyrMap turns Latin look-alikes, digits and symbols into Cyrillic letters.
+// The Latin "i" stands for "и" like its twin "і".
 var cyrMap = map[rune]string{
 	'a': "а",
 	'b': "в",
 	'c': "с",
 	'e': "е",
 	'h': "н",
+	'i': "и",
 	'k': "к",
 	'm': "м",
 	'n': "п",
@@ -113,6 +118,79 @@ var latDigraphs = []normalize.Digraph{
 	{From: "c", To: "k"},
 }
 
+// mixMap and mixDigraphs make the mix view: Latin letters, digits and
+// symbols read as Cyrillic, for words that mix two ways of disguising a
+// Russian word, transliteration and look-alikes ("hyi": h transliterated,
+// y a look-alike) or transliteration and digits for Cyrillic letters
+// ("pi3da", "bl9t", "бл9ть"). Latin letters are transliterated as in lat,
+// except the letters and digits that lat reads one way and a Cyrillic
+// spelling reads another: here "y" is "у" and "c" is "с" (lat: i, k),
+// "3" is "з" and "4" is "ч" (lat: e, a), "6" is "б" and "9" is "я" (lat:
+// none). Cyrillic letters stay, with the letters that Latin spellings do
+// not tell apart merged as in lat: "й" and "ы" into "и", "э" into "е",
+// "ъ" and "ь" dropped.
+//
+// The Latin letters that begin a digraph are read in mixDigraphs, the rest
+// here: Map runs before Digraphs.
+var mixMap = map[rune]string{
+	'b': "б",
+	'd': "д",
+	'e': "е",
+	'f': "ф",
+	'g': "г",
+	'h': "х",
+	'l': "л",
+	'm': "м",
+	'n': "н",
+	'r': "р",
+	'v': "в",
+	'w': "в",
+	'x': "х",
+	'й': "и",
+	'ы': "и",
+	'э': "е",
+	'ъ': "",
+	'ь': "",
+	'0': "о", '1': "и", '3': "з", '4': "ч", '5': "с",
+	'6': "б", '7': "т", '8': "б", '9': "я",
+	'@': "а", '!': "и", '$': "с", '+': "т",
+}
+
+// mixDigraphs reads the Latin letters of the mix view that may begin a
+// digraph; the h of the digraphs is already "х". "y", "i" and "j" before
+// "a" and "u" are "я" and "ю", as are "ia" and "iu": "blyat". "yo" is "е"
+// ("ё" folded): "dolboyob". "ye" is not merged, so that "hyesos" keeps its
+// "у".
+var mixDigraphs = []normalize.Digraph{
+	{From: "sхcх", To: "щ"},
+	{From: "scх", To: "щ"},
+	{From: "sх", To: "ш"},
+	{From: "cх", To: "ч"},
+	{From: "zх", To: "ж"},
+	{From: "kх", To: "х"},
+	{From: "pх", To: "ф"},
+	{From: "ts", To: "ц"},
+	{From: "ya", To: "я"},
+	{From: "yu", To: "ю"},
+	{From: "yo", To: "е"},
+	{From: "ia", To: "я"},
+	{From: "iu", To: "ю"},
+	{From: "ja", To: "я"},
+	{From: "ju", To: "ю"},
+	{From: "a", To: "а"},
+	{From: "c", To: "с"},
+	{From: "i", To: "и"},
+	{From: "j", To: "и"},
+	{From: "k", To: "к"},
+	{From: "o", To: "о"},
+	{From: "p", To: "п"},
+	{From: "s", To: "с"},
+	{From: "t", To: "т"},
+	{From: "u", To: "у"},
+	{From: "y", To: "у"},
+	{From: "z", To: "з"},
+}
+
 // newLanguage builds a fresh Language with its own copies of every table,
 // so a caller may change them without affecting other callers.
 func newLanguage() *normalize.Language {
@@ -126,6 +204,11 @@ func newLanguage() *normalize.Language {
 				Name:     viewLat,
 				Map:      maps.Clone(latMap),
 				Digraphs: append([]normalize.Digraph(nil), latDigraphs...),
+			},
+			{
+				Name:     viewMix,
+				Map:      maps.Clone(mixMap),
+				Digraphs: append([]normalize.Digraph(nil), mixDigraphs...),
 			},
 		},
 	}

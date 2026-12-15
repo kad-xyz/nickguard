@@ -151,13 +151,15 @@ every connected pack. A rule whose locale names a pack that is not connected
 is dropped with a warning in `ReloadInfo.Warnings`.
 
 Views can restrict what enters them. The Russian `lat` view, which
-transliterates Cyrillic into Latin, admits only `BLOCK`, `RESERVED` and
-`ALLOW` rules, in any match mode, and `CONTAINS` rules only if the folded
-pattern has at least 4 letters. This is a property of the rule: it is
+transliterates Cyrillic into Latin, and the `mix` view, which reads Latin
+letters and digits as Cyrillic for spellings that mix transliteration with
+lookalikes (`hyi`, `pi3da`), admit only `BLOCK`, `RESERVED` and `ALLOW`
+rules, in any match mode, and `CONTAINS` rules only if the folded pattern
+has at least 4 letters. This is a property of the rule: it is
 checked against the action written in the rule, not against the action
 `WithCategoryAction` gives it, which changes only what a match reports. A
 Russian category softened to `REVIEW` keeps its Latin spellings, and a
-`REVIEW` rule raised to `BLOCK` stays out of the `lat` view.
+`REVIEW` rule raised to `BLOCK` stays out of the `lat` and `mix` views.
 `nickguard.WithViewPolicy` changes these limits.
 
 ## Layers
@@ -192,12 +194,13 @@ options of the guard (`WithoutCategories`, `WithCategoryAction`).
 The pattern goes through the same normalization as every nickname, view by
 view: NFKC, removal of invisible characters, lower case, removal of
 diacritics (letters of the pack alphabet keep theirs, so Russian `й` stays
-`й`), the pack's own folds (`ё` to `е`), the view table, collapsing of
+`й`), the pack's own folds (`ё` to `е`, Ukrainian `і` to `и`), the view table, collapsing of
 repeats and removal of separators. Because of that:
 
 - **Write the plain word.** Do not add disguised spellings: `fuck` already
   catches `fuсk` with a Cyrillic `с`, `f.u.c.k`, `FUUUCK` and `ｆｕｃｋ`;
-  `хуй` already catches `xyй` and, in the `lat` view, `huy` and `khui`.
+  `хуй` already catches `xyй` and, in the `lat` view, `huy` and `khui`,
+  and in the `mix` view `hyi`.
 - **Write the word without spaces and punctuation.** Separators are removed
   from the pattern.
 - **Repeated letters count.** Runs are collapsed, but a match needs at least
@@ -284,19 +287,20 @@ the broadest rules first.
 ## Limitations
 
 - **Matching.** Covered: visual lookalikes, transliteration (Russian pack,
-  digits included: `p1zda`, `pid0r`), repeated letters, separators inside a
-  word in letter-by-letter spelling, invisible characters and combining
-  marks, camelCase boundaries. For whole-word rules `s_h_i_t`, `a_s_s` and
+  digits included: `p1zda`, `pid0r`), spellings that mix the two or use
+  digits for Cyrillic letters (`hyi`, `pi3da`, `bl9t`, `бл9ть`), repeated
+  letters, separators inside a word in letter-by-letter spelling, invisible
+  characters and combining marks, camelCase boundaries. For whole-word rules `s_h_i_t`, `a_s_s` and
   `a_ss` are caught; `sh_it` and `as_s` are not. An upper-case letter
   followed by a lower-case one is no boundary: `xXshitXx` passes,
   `xX_shit_Xx` is caught. There is no morphology: list the forms you need,
   or use a root with `PREFIX` where that is safe.
 - **Digits.** A digit that reads as a letter and reaches a real letter
   continues the word, so `sHit1you`, `ass1a`, `my4ss` and `d1ck5ucker`
-  pass. A digit standing for a Cyrillic letter in Latin text is read as a
-  Latin letter (`3aebal` passes), and `ё` written as `yo` is not caught. The
-  English pack does not fold `v` to `u` or `ph` to `f` (`fvck`, `phuck`
-  pass).
+  pass. A word that needs a third reading passes: the Russian `mix` view
+  reads `4` as `ч`, `c` as `с`, `ye` as `уе` and `1` as `и`, so `cyк4`,
+  `syk4`, `myd4k`, `mydac`, `yebal` and `za1upa` pass. The English pack
+  does not fold `v` to `u` or `ph` to `f` (`fvck`, `phuck` pass).
 - **Masked letters.** One `*` or `?` is exactly one letter; only `BLOCK`
   rules; patterns of at least 4 letters; at most half of the letters masked;
   masks only strictly inside the word (`fuc*`, `*uck` are not caught); a
@@ -322,10 +326,11 @@ the broadest rules first.
   `asses`), `a552` (`5` reads as `s` next to a real letter), `boot` (the
   reserved `bot` and `бот`), and Latin words that are
   exact transliterations of Russian obscenities (`huevo`, `suka`, `debil`,
-  `Hui`, `Huy`, `Li_Hui`, `manda`). Lift the latter with an allow rule for
+  `Hui`, `Huy`, `Li_Hui`, `manda`; with `y` read as `у`: `Eby`, `Hyett`,
+  `Hyi`, `MyDacha`). Lift the latter with an allow rule for
   the `en` locale only (`hui;ALLOW;TOKEN;;en`): with an empty locale the
   allow rule enters the Russian views too and lifts the Cyrillic word.
-- **Russian pack.** 1421 rules from LDNOOBW (CC BY 4.0), djantimat (MIT),
+- **Russian pack.** 1423 rules from LDNOOBW (CC BY 4.0), djantimat (MIT),
   censor-text/profanity-list (Unlicense) and the project's own list. No
   political content.
 - **Lookalike key.** Only visual twins, no replacements by meaning; the key

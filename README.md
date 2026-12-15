@@ -164,7 +164,7 @@ rules are in [docs/RULES.md](docs/RULES.md).
 A rule pattern and a nickname go through the same normalization: NFKC,
 removal of invisible characters, lower case, removal of diacritics (letters
 of the pack alphabet keep theirs: Russian `й` stays `й`), the pack's own
-folds (`ё` to `е`), the view table, collapsing of repeated letters and
+folds (`ё` to `е`, Ukrainian `і` to `и`), the view table, collapsing of repeated letters and
 removal of separators. A map back to the original characters is kept, so
 spans and word boundaries always refer to the nickname as typed.
 
@@ -174,18 +174,25 @@ every view of every connected pack.
 
 | Pack | View | Folds | Catches |
 |---|---|---|---|
-| `ru` | `cyr` | Latin lookalikes, digits and symbols to Cyrillic (`x`→`х`, `y`→`у`, `3`→`з`, `0`→`о`, `@`→`а`) | `xyй`, `п1зда`, `пи3да` |
+| `ru` | `cyr` | Latin lookalikes, digits and symbols to Cyrillic (`x`→`х`, `y`→`у`, `i`→`и`, `3`→`з`, `0`→`о`, `@`→`а`) | `xyй`, `xyi`, `п1зда`, `пи3да` |
 | `ru` | `lat` | Cyrillic transliterated to Latin, ambiguous spellings merged (`h`/`x`/`kh`, `y`/`i`/`j`, `c`/`k`, `v`/`w`, `f`/`ph`), digits and symbols for Latin letters (`1`→`i`, `0`→`o`, `4`→`a`) | `xuy`, `huy`, `khui`, `pizda`, `p1zda`, `pid0r` |
+| `ru` | `mix` | Latin transliterated to Cyrillic, with the readings `lat` does not take: `y`→`у`, `c`→`с`, `3`→`з`, `4`→`ч`, `6`→`б`, `9`→`я`; `ya`/`ia`/`ja`→`я`, `yo`→`е`; Cyrillic kept, with `й`/`ы`→`и`, `э`→`е`, `ь`/`ъ` dropped | `hyi`, `mydak`, `syka`, `pi3da`, `bl9t`, `бл9ть`, `4urka` |
 | `en` | `lat` | Cyrillic, Greek, fullwidth and circled lookalikes to Latin, plus `4`→`a`, `3`→`e`, `$`→`s` and similar | `$hit`, `sh1t`, `ｆｕｃｋ` |
 
-The Russian `lat` view is coarser, so it admits only `BLOCK` and `RESERVED`
-rules (and `ALLOW`), in every match mode (`huy` and `suka` are caught there by
-`TOKEN` rules); a `CONTAINS` pattern enters it only if it folds to at least 4
-letters. This is a property of the rule: it is checked against the action
+The `mix` view reads a word that mixes two disguises: transliteration with
+lookalikes (`hyi`: `h` is transliterated, `y` looks like `у`) or with digits
+for Cyrillic letters (`pi3da`, `bl9t`), and Cyrillic with such digits
+(`бл9ть`). A word found by several views with the same rule and span is
+reported once.
+
+The Russian `lat` and `mix` views are coarser, so they admit only `BLOCK` and
+`RESERVED` rules (and `ALLOW`), in every match mode (`huy` and `suka` are
+caught there by `TOKEN` rules); a `CONTAINS` pattern enters them only if it
+folds to at least 4 letters. This is a property of the rule: it is checked against the action
 written in the rule, and `WithCategoryAction` changes only the action that is
 reported. With `WithCategoryAction("impersonation", rule.Review)` both the
 Latin `admin` and the Cyrillic `админ` get `REVIEW`; a `REVIEW` rule raised to
-`BLOCK` stays out of `lat` (`лох` is blocked, `loh` passes). `WithViewPolicy` changes these limits;
+`BLOCK` stays out of `lat` and `mix` (`лох` is blocked, `loh` passes). `WithViewPolicy` changes these limits;
 `WithNormalize` switches single normalization steps off.
 
 **Repeats.** Repeated letters are collapsed in both the pattern and the
@@ -204,7 +211,7 @@ nickguard.WithPacks(ru.Pack(), en.Pack())
 
 | Pack | Rules | Sources |
 |---|---|---|
-| `lang/ru` | 1421 | LDNOOBW Russian list (CC BY 4.0), djantimat (MIT), censor-text/profanity-list (Unlicense), the project's own list |
+| `lang/ru` | 1423 | LDNOOBW Russian list (CC BY 4.0), djantimat (MIT), censor-text/profanity-list (Unlicense), the project's own list |
 | `lang/en` | 644 | gosh-darnit, go-profanity-out, go-away (all MIT), two allow rules and 16 reserved names of the project |
 
 Each rule keeps `source`, `source_url` and `attribution` of where it came
@@ -476,7 +483,8 @@ nickguard dryrun --rules new.csv --nicks nicks.txt --top 50
 **Matching**
 
 - Patterns and nicknames go through the same normalization. Covered:
-  visual lookalikes, transliteration (Russian pack), repeated letters,
+  visual lookalikes, transliteration and mixed spellings (Russian pack),
+  repeated letters,
   separators inside a word in letter-by-letter spelling, invisible
   characters and combining marks, camelCase boundaries.
 - Whole-word rules (`TOKEN`, `PREFIX`, `SUFFIX`) cross separators only in
@@ -558,7 +566,7 @@ nickguard dryrun --rules new.csv --nicks nicks.txt --top 50
 
 **Russian pack**
 
-- 1421 rules from LDNOOBW (CC BY 4.0), djantimat (MIT),
+- 1423 rules from LDNOOBW (CC BY 4.0), djantimat (MIT),
   censor-text/profanity-list (Unlicense) and the project's own list.
 - No political content.
 - A Latin nickname that is an exact transliteration of a Russian obscenity
@@ -566,13 +574,18 @@ nickguard dryrun --rules new.csv --nicks nicks.txt --top 50
   `debil`). The reserved `бот` in Latin reserves `boot` (`oo` collapses to
   `o`).
 - Known false positives of transliteration: the Latin `Hui`, `Huy`,
-  `Li_Hui` and `manda` are blocked. Lift them with allow rules for the `en`
+  `Li_Hui` and `manda` are blocked, and, since the `mix` view reads `y` as
+  `у`, the surnames `Eby` and `Hyett`, `Hyi` and `MyDacha` (read as `ебу`,
+  `хует`, `хуи`, `мудач`). Lift them with allow rules for the `en`
   locale only, for example `hui;ALLOW;TOKEN;;en` (and `huy`, `manda` the
   same way): the Cyrillic `хуй` stays blocked. An allow rule with an empty
   locale enters the Russian views too and lifts the Cyrillic word as well.
-- A digit standing for a Cyrillic letter in Latin text is read as the Latin
-  letter (`3aebal` passes: `3` reads as `e`, not `з`), and `ё` written as
-  `yo` is not caught.
+- Mixed spellings are read by one view each, so a word that needs a third
+  reading passes: `4` is `ч` in `mix`, so `cyк4`, `syk4` and `myd4k` (`4`
+  for `а` next to `y` for `у`) pass; `c` is `с` there, so `mydac` passes;
+  `ye` is `уе`, so `yebal` passes (`yeban` is caught as `уебан`); `1` is
+  `и`, never `л` (`za1upa` passes); a Cyrillic lookalike of a Latin letter
+  that stands for a Cyrillic one passes (`нyi`, with Cyrillic `н` for `h`).
 
 **Lookalike key**
 
@@ -622,10 +635,10 @@ go test -run '^$' -bench . -benchmem -count 5 .
 
 | Benchmark | Time per op | Memory per op | Allocations per op |
 |---|---|---|---|
-| `Check`, 8 runes, `ru` + `en`, every category | 3.0 µs | 7.5 KiB | 57 |
-| `Check`, 32 runes, `ru` + `en`, every category | 11.0 µs | 22.6 KiB | 69 |
+| `Check`, 8 runes, `ru` + `en`, every category | 4.2 µs | 10.1 KiB | 74 |
+| `Check`, 32 runes, `ru` + `en`, every category | 15.1 µs | 30.1 KiB | 88 |
 | `Check`, 32 runes, 10 000 synthetic rules (`en` views) | 2.9 µs | 7.5 KiB | 23 |
-| `Reload` of `ru` + `en` and a small source | 5.8 ms | 14.8 MiB | 96 093 |
+| `Reload` of `ru` + `en` and a small source | 8.4 ms | 19.6 MiB | 133 344 |
 | `SkeletonV1`, 32 runes | 2.3 µs | 396 B | 5 |
 
 The `bench` directory is a separate module that compares the four libraries

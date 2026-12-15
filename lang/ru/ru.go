@@ -1,6 +1,7 @@
 // Package ru is the Russian language pack: the alphabet, the "cyr" visual
-// view and the "lat" transliteration view, the built-in rules and their
-// categories.
+// view, the "lat" transliteration view and the "mix" view for spellings that
+// mix transliteration with look-alikes or digits for Cyrillic letters, the
+// built-in rules and their categories.
 //
 // The rules are embedded and parsed once, on first use. Pack and Language
 // return fresh copies on every call, so a caller may change them, for
@@ -58,6 +59,10 @@ func Pack(opts ...Option) nickguard.Pack {
 		Language: newLanguage(),
 		Policies: map[string]nickguard.ViewPolicy{
 			viewLat: {
+				Actions:     []rule.Action{rule.Block, rule.Reserved},
+				MinContains: minContainsLat,
+			},
+			viewMix: {
 				Actions:     []rule.Action{rule.Block, rule.Reserved},
 				MinContains: minContainsLat,
 			},

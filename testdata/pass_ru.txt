@@ -628,3 +628,7 @@ k4ter
 Петя1455
 Маша5055
 Ира1337
+
+# Transliterated words and names with y for "у" and digits for Cyrillic
+# letters, which the mix view reads as Cyrillic
+Kyiv Mykola Myron Lyuba Yuri Sykora mydryi mydrost myzyka sydba hydozhnik hytor pyshkin sykno syhar hyligan hylahyp syvenir mykha mytnyi pyteshestvie sykhoi ysy dyhi hydoi hydenkii sykonnyi syknom hyliganka myd kyrtka lyk dysh hyzhe sykina 3ebra 6aba 9blok0 4ai 4asy 6elka
