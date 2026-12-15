@@ -323,9 +323,10 @@ the broadest rules first.
 - **Digits.** A digit that reads as a letter and reaches a real letter
   continues the word, so `sHit1you`, `ass1a`, `my4ss` and `d1ck5ucker`
   pass. A word that needs a third reading passes: the Russian `mix` view
-  reads `4` as `ч`, `c` as `с`, `ye` as `уе` and `1` as `и`, so `cyк4`,
-  `syk4`, `myd4k`, `mydac`, `yebal` and `za1upa` pass; `y` there is
-  always `у`, so `yobaniy`, `sykinsyn`, `Py3da` and `eb4n` pass. A `ь` or
+  reads `4` as `ч`, `c` as `с`, `y` as `у` and `1` as `и`, so `mydac`
+  passes. The common words of this kind have rows of their own (`сукч` for
+  `cyк4` and `syk4`, `мудчк` for `myd4k`, `пузда` for `Py3da`, `заиупа` for
+  `za1upa`, `yobaniy`, `sykinsyn`); add a row for any other. A `ь` or
   `ъ` that a view drops does not end the word after it (`сукаь` is caught)
   but hides the start of the word before it (`ьсука`, `ъхуй` pass). The English pack
   does not fold `v` to `u` or `ph` to `f` (`fvck`, `phuck` pass).
@@ -356,7 +357,7 @@ the broadest rules first.
   exact transliterations of Russian obscenities (`huevo`, `suka`, `debil`,
   `Hui`, `Huy`, `Li_Hui`, `manda`; with `y` read as `у`: `Eby`, `Hyett`,
   `Hyi`, `MyDacha`, and with `c` read as `с`: `Cuka`/`Čuka`, `Suyka`;
-  `Hyek`, `Ebyt`). Lift the latter with an allow rule for
+  `Hyek`, `Ebyt`; the surnames `Eban` and `Puzda`). Lift the latter with an allow rule for
   the `en` locale only (`hui;ALLOW;TOKEN;;en`): with an empty locale the
   allow rule enters the Russian views too and lifts the Cyrillic word.
 - **Number codes.** Only in packs with a view of number codes (the Russian
@@ -365,7 +366,7 @@ the broadest rules first.
   standing alone (`14_88`, not `2.28` or `12.14.88`), while a contiguous one
   keeps the simple rule, so the `228` of `+7-999-228-14-88`, `v1.228.0`,
   `228.5` and the `1488` of `1488-1` are caught; only `TOKEN` and `EXACT`.
-- **Russian pack.** 1425 rules from LDNOOBW (CC BY 4.0), djantimat (MIT),
+- **Russian pack.** 1437 rules from LDNOOBW (CC BY 4.0), djantimat (MIT),
   censor-text/profanity-list (Unlicense) and the project's own list. No
   political content.
 - **Lookalike key.** Only visual twins, no replacements by meaning; the key

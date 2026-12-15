@@ -703,3 +703,20 @@ dima_2008
 vasya88
 228228
 89992281488
+
+# Close to the rows for spellings that no view reads
+Kika
+Pieda
+Ebanks
+Ebana
+Esteban
+Себан
+хлебан
+Пуздра
+Zaiupov
+Zaiupova
+Sukach
+Сукачев
+Sukabumi
+барсук4
+Барсук_4

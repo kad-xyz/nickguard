@@ -8,9 +8,8 @@
 # maskedLetters is true.
 #
 # Accepted misses: a word that needs a third reading besides those of the
-# cyr, lat and mix views ("cyк4", "syk4", "myd4k": the mix view reads 4 as
-# "ч", not as "а"; "mydac": c is "с" there; "yebal": "ye" is "уе"; "za1upa":
-# 1 is "и", not "л").
+# cyr, lat and mix views and has no row of its own ("mydac": c is "с" in the
+# mix view, not "к"; "нyi": the Cyrillic "н" stands for the Latin "h").
 
 # Plain words
 хуй	profanity
@@ -418,6 +417,35 @@ xyesos	profanity
 zayoba	profanity
 yobar	profanity
 uyeban	abuse
+
+# Spellings that no view reads as the word, with rows of their own, and the
+# plain words next to them
+yobaniy	profanity
+Yobaniy	profanity
+yobany	profanity
+yobanyi	profanity
+yobanaya	profanity
+yoban	profanity
+eb4n	profanity
+eban	profanity
+ебан	profanity
+ёбаная	profanity
+yebal	profanity
+уебал	profanity
+Py3da	profanity
+py3dec	profanity
+za1upa	profanity
+sykinsyn	abuse
+cykinsyn	abuse
+cyк4	abuse
+cyk4	abuse
+syk4	abuse
+сук4	abuse
+myd4k	abuse
+sykablyat	abuse
+sukablyat	abuse
+сукаблять	abuse
+xXsykablyatXx	abuse
 
 # Offensive number codes, blocked by decision: 228 (the Russian drug
 # article) and 1488 (a neo-Nazi code), matched as a whole number, with no

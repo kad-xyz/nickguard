@@ -221,7 +221,7 @@ nickguard.WithPacks(ru.Pack(), en.Pack())
 
 | Pack | Rules | Sources |
 |---|---|---|
-| `lang/ru` | 1425 | LDNOOBW Russian list (CC BY 4.0), djantimat (MIT), censor-text/profanity-list (Unlicense), the project's own list |
+| `lang/ru` | 1437 | LDNOOBW Russian list (CC BY 4.0), djantimat (MIT), censor-text/profanity-list (Unlicense), the project's own list |
 | `lang/en` | 644 | gosh-darnit, go-profanity-out, go-away (all MIT), two allow rules and 16 reserved names of the project |
 
 Each rule keeps `source`, `source_url` and `attribution` of where it came
@@ -588,7 +588,7 @@ nickguard dryrun --rules new.csv --nicks nicks.txt --top 50
 
 **Russian pack**
 
-- 1425 rules from LDNOOBW (CC BY 4.0), djantimat (MIT),
+- 1437 rules from LDNOOBW (CC BY 4.0), djantimat (MIT),
   censor-text/profanity-list (Unlicense) and the project's own list.
 - No political content.
 - A Latin nickname that is an exact transliteration of a Russian obscenity
@@ -600,7 +600,8 @@ nickguard dryrun --rules new.csv --nicks nicks.txt --top 50
   `у`, the surnames `Eby` and `Hyett`, `Hyi` and `MyDacha` (read as `ебу`,
   `хует`, `хуи`, `мудач`), the Indonesian and Malay word and Croatian
   surname `Cuka`/`Čuka` (`c` reads as `с`, so `сука`), `Hyek` (`хуёк`),
-  `Ebyt` (`ебут`) and `Suyka` (`сука`). Lift them with allow rules for the
+  `Ebyt` (`ебут`) and `Suyka` (`сука`). The surnames `Eban` (`ебан`) and
+  `Puzda` (the row for `Py3da`) are blocked too. Lift them with allow rules for the
   `en` locale only, for example `hui;ALLOW;TOKEN;;en` (and `huy`, `manda`,
   `eby`, `cuka` the same way): the Cyrillic `хуй` stays blocked. An allow rule with an empty
   locale enters the Russian views too and lifts the Cyrillic word as well.
@@ -613,13 +614,11 @@ nickguard dryrun --rules new.csv --nicks nicks.txt --top 50
   simple rule, so the `228` of a phone-like `+7-999-228-14-88` or
   `8-800-228` is blocked (its `14-88` is not); `89992281488` is not.
 - Mixed spellings are read by one view each, so a word that needs a third
-  reading passes: `4` is `ч` in `mix`, so `cyк4`, `syk4` and `myd4k` (`4`
-  for `а` next to `y` for `у`) pass; `c` is `с` there, so `mydac` passes;
-  `ye` is `уе`, so `yebal` passes (`yeban` is caught as `уебан`); `1` is
-  `и`, never `л` (`za1upa` passes); a Cyrillic lookalike of a Latin letter
-  that stands for a Cyrillic one passes (`нyi`, with Cyrillic `н` for `h`).
-  `y` in `mix` is always `у` and `4` always `ч`, so `yobaniy`, `sykinsyn`
-  and `eb4n` pass, and so does `Py3da` (`3` is `з`, but `y` is `у`).
+  reading passes unless it has a row of its own. The common ones have:
+  `cyк4`, `syk4`, `myd4k`, `yebal`, `za1upa`, `yobaniy`, `sykinsyn`,
+  `Py3da`, `eb4n` and the glued `sykablyat` are blocked. Others pass:
+  `mydac` (`c` is `с` in `mix`, not `к`) and `нyi` (Cyrillic `н` for the
+  Latin `h`). Add a row for a spelling you meet.
 - A `ь` or `ъ` that a view drops does not end a word after it (`сукаь` is
   caught), but one before a word hides its start: `ьсука` and `ъхуй` pass.
 - A contiguous number code is caught inside versions and decimals too:
@@ -729,3 +728,6 @@ attributions are in [NOTICE](NOTICE); every rule names its source in its
   no longer compile.
 - `Check` of 32 runes with both packs takes 17.2 µs instead of 11.0 µs (two
   more views); see Benchmarks.
+- The Russian pack has 12 more rows, for `ебан`, `ёбаная`, `уебал`, the
+  glued `сукабля` and spellings that no view reads: `yobaniy`, `yobany`,
+  `sykinsyn`, `Py3da`, `py3dec`, `cyк4`, `myd4k`, `za1upa`.

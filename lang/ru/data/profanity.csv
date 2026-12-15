@@ -1,6 +1,7 @@
 pattern;action;match;category;locale;source;source_url;attribution;severity
 dolboeb;BLOCK;TOKEN;abuse;ru;CENSOR_TEXT;https://github.com/censor-text/profanity-list/blob/fe2e5b55130f7f387c42f88695cd9e488302715c/list/ru.txt;censor-text/profanity-list, Unlicense;3
 dolboyeb;BLOCK;TOKEN;abuse;ru;LDNOOBW;https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words/blob/5faf2ba42d7b1c0977169ec3611df25a3c08eb13/ru;List of Dirty, Naughty, Obscene, and Otherwise Bad Words (ru) by Shutterstock, Inc. and contributors, CC BY 4.0, adapted;3
+sykinsyn;BLOCK;TOKEN;abuse;ru;NICKGUARD;;;2
 выродок;BLOCK;TOKEN;abuse;ru;NICKGUARD;;;2
 гандон;BLOCK;TOKEN;abuse;ru;LDNOOBW;https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words/blob/5faf2ba42d7b1c0977169ec3611df25a3c08eb13/ru;List of Dirty, Naughty, Obscene, and Otherwise Bad Words (ru) by Shutterstock, Inc. and contributors, CC BY 4.0, adapted;2
 гнида;BLOCK;TOKEN;abuse;ru;NICKGUARD;;;2
@@ -20,10 +21,13 @@ dolboyeb;BLOCK;TOKEN;abuse;ru;LDNOOBW;https://github.com/LDNOOBW/List-of-Dirty-N
 мудил;BLOCK;CONTAINS;abuse;ru;NICKGUARD;;;3
 мудило;BLOCK;TOKEN;abuse;ru;LDNOOBW;https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words/blob/5faf2ba42d7b1c0977169ec3611df25a3c08eb13/ru;List of Dirty, Naughty, Obscene, and Otherwise Bad Words (ru) by Shutterstock, Inc. and contributors, CC BY 4.0, adapted;3
 мудозвон;BLOCK;TOKEN;abuse;ru;LDNOOBW;https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words/blob/5faf2ba42d7b1c0977169ec3611df25a3c08eb13/ru;List of Dirty, Naughty, Obscene, and Otherwise Bad Words (ru) by Shutterstock, Inc. and contributors, CC BY 4.0, adapted;3
+мудчк;BLOCK;TOKEN;abuse;ru;NICKGUARD;;;3
 недоносок;BLOCK;TOKEN;abuse;ru;NICKGUARD;;;2
 потаскуха;BLOCK;TOKEN;abuse;ru;NICKGUARD;;;2
 сука;BLOCK;TOKEN;abuse;ru;NICKGUARD;;;2
+сукабля;BLOCK;CONTAINS;abuse;ru;NICKGUARD;;;3
 сукинсын;BLOCK;TOKEN;abuse;ru;LDNOOBW;https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words/blob/5faf2ba42d7b1c0977169ec3611df25a3c08eb13/ru;List of Dirty, Naughty, Obscene, and Otherwise Bad Words (ru) by Shutterstock, Inc. and contributors, CC BY 4.0, adapted;2
+сукч;BLOCK;TOKEN;abuse;ru;NICKGUARD;;;2
 сучара;BLOCK;TOKEN;abuse;ru;NICKGUARD;;;2
 сучонок;BLOCK;TOKEN;abuse;ru;NICKGUARD;;;2
 ублюдок;BLOCK;TOKEN;abuse;ru;LDNOOBW;https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words/blob/5faf2ba42d7b1c0977169ec3611df25a3c08eb13/ru;List of Dirty, Naughty, Obscene, and Otherwise Bad Words (ru) by Shutterstock, Inc. and contributors, CC BY 4.0, adapted;2
@@ -90,6 +94,8 @@ trimandoblydskiypizdoproyob;BLOCK;TOKEN;profanity;ru;LDNOOBW;https://github.com/
 uebitsche;BLOCK;TOKEN;profanity;ru;LDNOOBW;https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words/blob/5faf2ba42d7b1c0977169ec3611df25a3c08eb13/ru;List of Dirty, Naughty, Obscene, and Otherwise Bad Words (ru) by Shutterstock, Inc. and contributors, CC BY 4.0, adapted;3
 vpizdu;BLOCK;TOKEN;profanity;ru;LDNOOBW;https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words/blob/5faf2ba42d7b1c0977169ec3611df25a3c08eb13/ru;List of Dirty, Naughty, Obscene, and Otherwise Bad Words (ru) by Shutterstock, Inc. and contributors, CC BY 4.0, adapted;3
 yebvas;BLOCK;TOKEN;profanity;ru;LDNOOBW;https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words/blob/5faf2ba42d7b1c0977169ec3611df25a3c08eb13/ru;List of Dirty, Naughty, Obscene, and Otherwise Bad Words (ru) by Shutterstock, Inc. and contributors, CC BY 4.0, adapted;3
+yobaniy;BLOCK;TOKEN;profanity;ru;NICKGUARD;;;3
+yobany;BLOCK;TOKEN;profanity;ru;NICKGUARD;;;3
 zloebuchy;BLOCK;TOKEN;profanity;ru;LDNOOBW;https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words/blob/5faf2ba42d7b1c0977169ec3611df25a3c08eb13/ru;List of Dirty, Naughty, Obscene, and Otherwise Bad Words (ru) by Shutterstock, Inc. and contributors, CC BY 4.0, adapted;3
 бля;BLOCK;TOKEN;profanity;ru;NICKGUARD;;;3
 бляд;BLOCK;CONTAINS;profanity;ru;NICKGUARD;;;3
@@ -234,9 +240,11 @@ zloebuchy;BLOCK;TOKEN;profanity;ru;LDNOOBW;https://github.com/LDNOOBW/List-of-Di
 ебальник;BLOCK;TOKEN;profanity;ru;LDNOOBW;https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words/blob/5faf2ba42d7b1c0977169ec3611df25a3c08eb13/ru;List of Dirty, Naughty, Obscene, and Otherwise Bad Words (ru) by Shutterstock, Inc. and contributors, CC BY 4.0, adapted;3
 ебальныегода;BLOCK;TOKEN;profanity;ru;DJANTIMAT;https://github.com/PixxxeL/djantimat/blob/c6aa6540ff01bf643ec39cad7fdeec3c2cd560fc/djantimat/fixtures/initial_data.json;djantimat, Copyright (c) 2021 Ivan, MIT License;3
 ебальныйстанка;BLOCK;TOKEN;profanity;ru;DJANTIMAT;https://github.com/PixxxeL/djantimat/blob/c6aa6540ff01bf643ec39cad7fdeec3c2cd560fc/djantimat/fixtures/initial_data.json;djantimat, Copyright (c) 2021 Ivan, MIT License;3
+ебан;BLOCK;TOKEN;profanity;ru;NICKGUARD;;;3
 ебанат;BLOCK;TOKEN;profanity;ru;DJANTIMAT;https://github.com/PixxxeL/djantimat/blob/c6aa6540ff01bf643ec39cad7fdeec3c2cd560fc/djantimat/fixtures/initial_data.json;djantimat, Copyright (c) 2021 Ivan, MIT License;3
 ебанатик;BLOCK;TOKEN;profanity;ru;DJANTIMAT;https://github.com/PixxxeL/djantimat/blob/c6aa6540ff01bf643ec39cad7fdeec3c2cd560fc/djantimat/fixtures/initial_data.json;djantimat, Copyright (c) 2021 Ivan, MIT License;3
 ебанашка;BLOCK;TOKEN;profanity;ru;DJANTIMAT;https://github.com/PixxxeL/djantimat/blob/c6aa6540ff01bf643ec39cad7fdeec3c2cd560fc/djantimat/fixtures/initial_data.json;djantimat, Copyright (c) 2021 Ivan, MIT License;3
+ёбаная;BLOCK;TOKEN;profanity;ru;NICKGUARD;;;3
 ёбанныйпокумпол;BLOCK;TOKEN;profanity;ru;DJANTIMAT;https://github.com/PixxxeL/djantimat/blob/c6aa6540ff01bf643ec39cad7fdeec3c2cd560fc/djantimat/fixtures/initial_data.json;djantimat, Copyright (c) 2021 Ivan, MIT License;3
 ебанут;BLOCK;CONTAINS;profanity;ru;NICKGUARD;;;3
 ебанутый;BLOCK;TOKEN;profanity;ru;NICKGUARD;;;3
@@ -334,6 +342,7 @@ zloebuchy;BLOCK;TOKEN;profanity;ru;LDNOOBW;https://github.com/LDNOOBW/List-of-Di
 заёбыватьмозги;BLOCK;TOKEN;profanity;ru;DJANTIMAT;https://github.com/PixxxeL/djantimat/blob/c6aa6540ff01bf643ec39cad7fdeec3c2cd560fc/djantimat/fixtures/initial_data.json;djantimat, Copyright (c) 2021 Ivan, MIT License;3
 заёбываться;BLOCK;TOKEN;profanity;ru;DJANTIMAT;https://github.com/PixxxeL/djantimat/blob/c6aa6540ff01bf643ec39cad7fdeec3c2cd560fc/djantimat/fixtures/initial_data.json;djantimat, Copyright (c) 2021 Ivan, MIT License;3
 заёбышать;BLOCK;TOKEN;profanity;ru;DJANTIMAT;https://github.com/PixxxeL/djantimat/blob/c6aa6540ff01bf643ec39cad7fdeec3c2cd560fc/djantimat/fixtures/initial_data.json;djantimat, Copyright (c) 2021 Ivan, MIT License;3
+заиупа;BLOCK;TOKEN;profanity;ru;NICKGUARD;;;3
 закосоёбить;BLOCK;TOKEN;profanity;ru;DJANTIMAT;https://github.com/PixxxeL/djantimat/blob/c6aa6540ff01bf643ec39cad7fdeec3c2cd560fc/djantimat/fixtures/initial_data.json;djantimat, Copyright (c) 2021 Ivan, MIT License;3
 закосоёбиться;BLOCK;TOKEN;profanity;ru;DJANTIMAT;https://github.com/PixxxeL/djantimat/blob/c6aa6540ff01bf643ec39cad7fdeec3c2cd560fc/djantimat/fixtures/initial_data.json;djantimat, Copyright (c) 2021 Ivan, MIT License;3
 закосоёбывать;BLOCK;TOKEN;profanity;ru;DJANTIMAT;https://github.com/PixxxeL/djantimat/blob/c6aa6540ff01bf643ec39cad7fdeec3c2cd560fc/djantimat/fixtures/initial_data.json;djantimat, Copyright (c) 2021 Ivan, MIT License;3
@@ -839,6 +848,8 @@ zloebuchy;BLOCK;TOKEN;profanity;ru;LDNOOBW;https://github.com/LDNOOBW/List-of-Di
 прохуяшиваться;BLOCK;TOKEN;profanity;ru;DJANTIMAT;https://github.com/PixxxeL/djantimat/blob/c6aa6540ff01bf643ec39cad7fdeec3c2cd560fc/djantimat/fixtures/initial_data.json;djantimat, Copyright (c) 2021 Ivan, MIT License;3
 прохуяшить;BLOCK;TOKEN;profanity;ru;DJANTIMAT;https://github.com/PixxxeL/djantimat/blob/c6aa6540ff01bf643ec39cad7fdeec3c2cd560fc/djantimat/fixtures/initial_data.json;djantimat, Copyright (c) 2021 Ivan, MIT License;3
 прохуяшиться;BLOCK;TOKEN;profanity;ru;DJANTIMAT;https://github.com/PixxxeL/djantimat/blob/c6aa6540ff01bf643ec39cad7fdeec3c2cd560fc/djantimat/fixtures/initial_data.json;djantimat, Copyright (c) 2021 Ivan, MIT License;3
+пузда;BLOCK;TOKEN;profanity;ru;NICKGUARD;;;3
+пуздес;BLOCK;TOKEN;profanity;ru;NICKGUARD;;;3
 развыёбываться;BLOCK;TOKEN;profanity;ru;DJANTIMAT;https://github.com/PixxxeL/djantimat/blob/c6aa6540ff01bf643ec39cad7fdeec3c2cd560fc/djantimat/fixtures/initial_data.json;djantimat, Copyright (c) 2021 Ivan, MIT License;3
 размудохать;BLOCK;TOKEN;profanity;ru;DJANTIMAT;https://github.com/PixxxeL/djantimat/blob/c6aa6540ff01bf643ec39cad7fdeec3c2cd560fc/djantimat/fixtures/initial_data.json;djantimat, Copyright (c) 2021 Ivan, MIT License;3
 размудохаться;BLOCK;TOKEN;profanity;ru;DJANTIMAT;https://github.com/PixxxeL/djantimat/blob/c6aa6540ff01bf643ec39cad7fdeec3c2cd560fc/djantimat/fixtures/initial_data.json;djantimat, Copyright (c) 2021 Ivan, MIT License;3
@@ -944,6 +955,7 @@ zloebuchy;BLOCK;TOKEN;profanity;ru;LDNOOBW;https://github.com/LDNOOBW/List-of-Di
 съебуриться;BLOCK;TOKEN;profanity;ru;DJANTIMAT;https://github.com/PixxxeL/djantimat/blob/c6aa6540ff01bf643ec39cad7fdeec3c2cd560fc/djantimat/fixtures/initial_data.json;djantimat, Copyright (c) 2021 Ivan, MIT License;3
 съёбывать;BLOCK;TOKEN;profanity;ru;DJANTIMAT;https://github.com/PixxxeL/djantimat/blob/c6aa6540ff01bf643ec39cad7fdeec3c2cd560fc/djantimat/fixtures/initial_data.json;djantimat, Copyright (c) 2021 Ivan, MIT License;3
 съёбываться;BLOCK;TOKEN;profanity;ru;DJANTIMAT;https://github.com/PixxxeL/djantimat/blob/c6aa6540ff01bf643ec39cad7fdeec3c2cd560fc/djantimat/fixtures/initial_data.json;djantimat, Copyright (c) 2021 Ivan, MIT License;3
+уебал;BLOCK;TOKEN;profanity;ru;NICKGUARD;;;3
 уебать;BLOCK;TOKEN;profanity;ru;DJANTIMAT;https://github.com/PixxxeL/djantimat/blob/c6aa6540ff01bf643ec39cad7fdeec3c2cd560fc/djantimat/fixtures/initial_data.json;djantimat, Copyright (c) 2021 Ivan, MIT License;3
 уебаться;BLOCK;TOKEN;profanity;ru;DJANTIMAT;https://github.com/PixxxeL/djantimat/blob/c6aa6540ff01bf643ec39cad7fdeec3c2cd560fc/djantimat/fixtures/initial_data.json;djantimat, Copyright (c) 2021 Ivan, MIT License;3
 уебашивать;BLOCK;TOKEN;profanity;ru;DJANTIMAT;https://github.com/PixxxeL/djantimat/blob/c6aa6540ff01bf643ec39cad7fdeec3c2cd560fc/djantimat/fixtures/initial_data.json;djantimat, Copyright (c) 2021 Ivan, MIT License;3
