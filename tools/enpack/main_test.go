@@ -227,7 +227,7 @@ func TestCommittedData(t *testing.T) {
 			bad[r.Pattern] = true
 		}
 	}
-	for _, w := range promote {
+	for _, w := range promoted() {
 		found := false
 		for _, r := range all {
 			if r.Pattern == w && r.Action == rule.Block {

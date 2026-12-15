@@ -96,7 +96,7 @@ felch;BLOCK;TOKEN;profanity;en;GOSH_DARNIT;https://github.com/geoherna/gosh-darn
 felching;BLOCK;TOKEN;profanity;en;GOSH_DARNIT;https://github.com/geoherna/gosh-darnit/blob/6187e30d6dacb578a50d33a48a751f4672f615e0/bad_words.go;Copyright (c) 2024 geoherna, MIT License;3
 feltch;BLOCK;TOKEN;profanity;en;GOSH_DARNIT;https://github.com/geoherna/gosh-darnit/blob/6187e30d6dacb578a50d33a48a751f4672f615e0/bad_words.go;Copyright (c) 2024 geoherna, MIT License;3
 feltching;BLOCK;TOKEN;profanity;en;GOSH_DARNIT;https://github.com/geoherna/gosh-darnit/blob/6187e30d6dacb578a50d33a48a751f4672f615e0/bad_words.go;Copyright (c) 2024 geoherna, MIT License;3
-fuck;BLOCK;TOKEN;profanity;en;GOSH_DARNIT;https://github.com/geoherna/gosh-darnit/blob/6187e30d6dacb578a50d33a48a751f4672f615e0/bad_words.go;Copyright (c) 2024 geoherna, MIT License;3
+fuck;BLOCK;CONTAINS;profanity;en;GOSH_DARNIT;https://github.com/geoherna/gosh-darnit/blob/6187e30d6dacb578a50d33a48a751f4672f615e0/bad_words.go;Copyright (c) 2024 geoherna, MIT License;3
 fuckall;BLOCK;TOKEN;profanity;en;GOSH_DARNIT;https://github.com/geoherna/gosh-darnit/blob/6187e30d6dacb578a50d33a48a751f4672f615e0/bad_words.go;Copyright (c) 2024 geoherna, MIT License;3
 fuckboi;BLOCK;TOKEN;profanity;en;GOSH_DARNIT;https://github.com/geoherna/gosh-darnit/blob/6187e30d6dacb578a50d33a48a751f4672f615e0/bad_words.go;Copyright (c) 2024 geoherna, MIT License;3
 fuckboy;BLOCK;TOKEN;profanity;en;GOSH_DARNIT;https://github.com/geoherna/gosh-darnit/blob/6187e30d6dacb578a50d33a48a751f4672f615e0/bad_words.go;Copyright (c) 2024 geoherna, MIT License;3

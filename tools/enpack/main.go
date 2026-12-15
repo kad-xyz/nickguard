@@ -21,7 +21,8 @@
 //     severity from the extra table below;
 //   - the review table turns ordinary words that the libraries rate above
 //     mild into REVIEW; the drop table removes names of people, brands and
-//     titles; the promote table turns reviewed BLOCK words from TOKEN into
+//     titles; the promote table (built by a mechanical rule) and the
+//     promoteManual table (by decision) turn BLOCK words from TOKEN into
 //     CONTAINS;
 //   - spaces and hyphens are removed from words; a word that is not made of
 //     ASCII letters and digits after that is rejected and reported;
@@ -225,6 +226,30 @@ var promote = []string{
 	"pornography", "sonofabitch", "sonuvabitch",
 }
 
+// promoteManual lists BLOCK words promoted from TOKEN to CONTAINS by
+// decision, despite the mechanical rule of the promote table, which rejects
+// them. It is kept by hand: every entry carries its reason and its known
+// cost. TestPromoteTable checks that every entry is a BLOCK word of the pack
+// and is not also in promote.
+//
+//   - fuck: glued into nicknames far more often than any other word
+//     ("fuckyou", "xXfuckXx", "fu_ck"). The mechanical rule rejects it: it is
+//     4 letters long, and the junction check cuts it as fu|ck ("tofu" +
+//     words starting with "ck"). Known cost, measured on 2026-12-15: no new
+//     hit among the words of /usr/share/dict/words, none in the clean
+//     corpora; newly blocked are names that hold f-u-c-k ("Fuckel") and
+//     junctions of a word ending in "f" or "fu" with one starting with "uck"
+//     or "ck" ("ChefUckermark", "WolfUckfield", "KungFuCkid"), also across
+//     separators ("Chef_Uckermark", "snafu.ck") and with a doubled "f"
+//     collapsed ("StuffUcker"). An ALLOW rule cannot help there: it would have to cover
+//     the whole word.
+var promoteManual = []string{"fuck"}
+
+// promoted returns the words of both promote tables.
+func promoted() []string {
+	return append(slices.Clone(promote), promoteManual...)
+}
+
 // tables are the hand-made parts of the markup.
 type tables struct {
 	extra   map[string]markup
@@ -285,7 +310,7 @@ func run(args []string) error {
 		}
 	}
 
-	rules, dropped, err := build(*goshDir, *profanityDir, *awayDir, tables{extra, review, drop, promote})
+	rules, dropped, err := build(*goshDir, *profanityDir, *awayDir, tables{extra, review, drop, promoted()})
 	if err != nil {
 		return err
 	}

@@ -16,7 +16,7 @@ func TestDecisionJSON(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	d := g.Check("the_fuck")
+	d := g.Check("the_shit")
 	b, err := json.Marshal(d)
 	if err != nil {
 		t.Fatal(err)

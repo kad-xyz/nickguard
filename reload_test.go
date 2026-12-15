@@ -531,7 +531,7 @@ func TestRunWithoutSourcesBlocks(t *testing.T) {
 // spaces, still names the built-in rule.
 func TestSourceRuleKeyIsCanonical(t *testing.T) {
 	src := newStub("s",
-		rule.Rule{Pattern: "Fuck", Action: rule.Off, Match: rule.Token, Locale: "en"},
+		rule.Rule{Pattern: "Fuck", Action: rule.Off, Match: rule.Contains, Locale: "en"},
 		rule.Rule{Pattern: "shit ", Action: rule.Off, Match: rule.Token, Locale: " en"},
 		rule.Rule{Pattern: "Cunt", Action: rule.Review, Match: rule.Token, Category: "sexual", Locale: "en"},
 	)

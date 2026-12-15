@@ -9,12 +9,13 @@
 # maskedLetters is true.
 #
 # Known miss: a single separator inside the word of a whole-word rule
-# ("fu_ck", "fu-ck", "fu.ck") is not caught; letter-by-letter spelling
-# ("f_u_c_k") is. Only rules matched in any position ignore separators.
+# ("sh_it", "sh-it", "sh.it") is not caught; letter-by-letter spelling
+# ("s_h_i_t") is. Only rules matched in any position ignore separators;
+# "fuck" is one of them, so "fu_ck" is caught.
 #
 # Accepted misses of the digit boundary rule (a letter-lookalike digit
 # that reaches a letter continues the word, a lookalike inside the match
-# reads as a letter): "fUck1you", "ass1a", "my4ss", "d1ck5ucker" are not
+# reads as a letter): "sHit1you", "ass1a", "my4ss", "d1ck5ucker" are not
 # blocked.
 
 # Plain words
@@ -319,6 +320,17 @@ TommAss	profanity
 mymasturbationclub	sexual
 xpornographicx	sexual
 
+# "fuck" is matched in any position: glued, and across separators
+fuckyou	profanity
+myfuck	profanity
+myfuckname	profanity
+xXfuckXx	profanity
+fu_ck	profanity
+fu-ck	profanity
+fu.ck	profanity
+bigfuckhead	profanity
+fuuuckoff	profanity
+
 #!masked
 # Masked letters: one "*" or "?" per letter, at most half of the word
 f**k	profanity
@@ -334,3 +346,4 @@ c*ck	sexual
 p*ssy	sexual
 n*gger	hate_ethnic
 f*ggot	hate_lgbt
+f*ckyou	profanity

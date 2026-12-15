@@ -128,11 +128,11 @@ word boundary when:
 - the character outside is missing (start or end of the nickname) or a
   separator;
 - one side is a letter and the other a digit that is not read as a letter
-  (`dick1`, `fuck12you`);
+  (`dick1`, `shit12you`);
 - a lower-case letter is followed by an upper-case one, on either edge
-  (`BigDick`, `fuckYou`, `BigDickFan`); an upper-case letter followed by a
-  lower-case one is not a boundary (`xXfuckXx` and `FUCKing` are not caught
-  by a `fuck` rule, `xX_fuck_Xx` is);
+  (`BigDick`, `shitYou`, `BigDickFan`); an upper-case letter followed by a
+  lower-case one is not a boundary (`xXshitXx` is not caught by a `shit`
+  rule, `xX_shit_Xx` is);
 - the two letters belong to different alphabets (`superхуй`).
 
 What lies inside the match does not matter: `п1зда`, `xyй` and `fUcK` are
@@ -142,14 +142,14 @@ Digits and symbols that a view reads as letters (`1` as `i`, `$` as `s`)
 are letters inside a match. Outside it, the word goes on only through
 digits that reach a real letter: `c1ass`, `a55et` and `hu1k` are one word
 each and pass. A symbol, a digit the view does not fold, and the digits `2`,
-`4` and `8` (read as "to", "for", "ate") end the word: `fuck4you` and
-`fuck!you` are caught. A match made only of digits is a number, not a word,
+`4` and `8` (read as "to", "for", "ate") end the word: `shit4you` and
+`shit!you` are caught. A match made only of digits is a number, not a word,
 wherever it stands: `455`, `ivan_455`, `8008` and `Max19455` pass; `a55`,
 `4ss`, `@$$` and `a_5_5` are words and are caught.
 
 **Separators inside a match.** `CONTAINS` and `EXACT` ignore them. `TOKEN`,
 `PREFIX` and `SUFFIX` cross separators only in letter-by-letter spelling,
-where every piece between separators is one letter: `f_u_c_k` and `a_ss`
+where every piece between separators is one letter: `s_h_i_t` and `a_ss`
 match, `as_s` and `pen_is_land` do not.
 
 **Layers.** The rules of the packs come first, then each source in the order
@@ -480,12 +480,12 @@ nickguard dryrun --rules new.csv --nicks nicks.txt --top 50
   separators inside a word in letter-by-letter spelling, invisible
   characters and combining marks, camelCase boundaries.
 - Whole-word rules (`TOKEN`, `PREFIX`, `SUFFIX`) cross separators only in
-  letter-by-letter spelling: `f_u_c_k`, `a_s_s` and `a_ss` are caught,
-  `fu_ck` and `as_s` are not.
+  letter-by-letter spelling: `s_h_i_t`, `a_s_s` and `a_ss` are caught,
+  `sh_it` and `as_s` are not.
 - An upper-case letter followed by a lower-case one is not a word boundary:
-  `xXfuckXx` is not caught (`xX_fuck_Xx` is).
+  `xXshitXx` is not caught (`xX_shit_Xx` is).
 - The digit rule has accepted misses: a digit that reads as a letter and
-  reaches a real letter continues the word, so `fUck1you`, `ass1a`, `my4ss`
+  reaches a real letter continues the word, so `sHit1you`, `ass1a`, `my4ss`
   and `d1ck5ucker` pass.
 - No `v`→`u` or `ph`→`f` folding in the English pack: `fvck` and `phuck`
   pass.
@@ -524,27 +524,33 @@ nickguard dryrun --rules new.csv --nicks nicks.txt --top 50
   `Admin2024` and `administrator_fan` pass.
 - Mild words, and words that are also ordinary words or names, are `REVIEW`,
   not `BLOCK`.
-- Only 12 words are matched inside glued lower-case text: `assfucker`,
-  `assfucking`, `buttfucker`, `buttfucking`, `masturbation`, `motherfucker`,
+- Only 13 words are matched inside glued lower-case text and across
+  separators. 12 pass a mechanical rule: `assfucker`, `assfucking`,
+  `buttfucker`, `buttfucking`, `masturbation`, `motherfucker`,
   `motherfuckers`, `motherfucking`, `pornographic`, `pornography`,
-  `sonofabitch`, `sonuvabitch`. Every other blocking English word is a
+  `sonofabitch`, `sonuvabitch`; a word joins them only when it is at least
+  6 letters long, lies inside no dictionary word, and blocks no clean
+  nickname of the test corpora. One more, `fuck`, is matched this way by
+  decision: `fuckyou`, `myfuckname`, `xXfuckXx` and `fu_ck` are blocked. Its
+  known cost: names that hold f-u-c-k (the surname `Fuckel`) and junctions
+  of a word ending in `f` or `fu` with one starting with `uck` or `ck`
+  (`ChefUckermark`, `WolfUckfield`) are blocked too. Every other blocking English word is a
   whole-word rule: it is caught standing alone, at camelCase junctions,
   between digits or separators, with lookalikes, repeats, masked letters and
   letter-by-letter spelling, but not inside a glued lower-case nickname
-  (`xbitchx`, `myshitname`) and not with a single separator inside (`fu_ck`).
+  (`xbitchx`, `myshitname`) and not with a single separator inside (`sh_it`).
   The reason is precision: short words hide inside ordinary ones
-  (`Scunthorpe`, `SmartAssistant`, `DebtCheck`). A word joins the list only
-  when it is at least 6 letters long, lies inside no dictionary word, and
-  blocks no clean nickname of the test corpora.
+  (`Scunthorpe`, `SmartAssistant`, `DebtCheck`).
 - A service that prefers recall can add its own stricter rule in a rule
   file, for example:
 
   ```csv
   pattern;action;match;category;locale
-  fuck;BLOCK;CONTAINS;profanity;en
+  shit;BLOCK;CONTAINS;profanity;en
   ```
 
-  Expect false positives with short patterns, and try the file with
+  It blocks `myshitname`, and also ordinary names such as `Dikshit` and
+  `Harshit`. Expect false positives with short patterns, and try the file with
   `nickguard dryrun` on real nicknames first.
 - Known false positives of repeat collapsing: `assess` (read as `asses`),
   `a552` (`5` reads as `s` next to a real letter), and `boot`, reserved as

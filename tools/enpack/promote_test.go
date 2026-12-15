@@ -316,9 +316,10 @@ func promotable(f string, ix *index, block map[string]bool) string {
 
 // TestPromoteTable checks the promote table both ways: every word of the
 // table passes the promotion rule, and every BLOCK word of the English pack
-// that passes it is in the table.
+// that passes it is in the table. Words of promoteManual are BLOCK words of
+// the pack promoted by decision: they are exempt from the rule but must not
+// also be in promote.
 func TestPromoteTable(t *testing.T) {
-	v := loadVocabulary(t)
 	block := make(map[string]bool)
 	var words []string
 	seen := make(map[string]bool)
@@ -332,8 +333,18 @@ func TestPromoteTable(t *testing.T) {
 			words = append(words, r.Pattern)
 		}
 	}
+	manual := make(map[string]bool)
+	for _, w := range promoteManual {
+		manual[w] = true
+		if !seen[w] {
+			t.Errorf("promoteManual %q is not a BLOCK word of the pack", w)
+		}
+	}
 	inTable := make(map[string]bool)
 	for _, w := range promote {
+		if manual[w] {
+			t.Errorf("%q is in both promote and promoteManual", w)
+		}
 		inTable[w] = true
 		if !seen[w] {
 			words = append(words, w)
@@ -343,8 +354,12 @@ func TestPromoteTable(t *testing.T) {
 	for i, w := range words {
 		folded[i] = foldLat(w)
 	}
+	v := loadVocabulary(t)
 	ix := newIndex(v, folded)
 	for i, w := range words {
+		if manual[w] {
+			continue
+		}
 		why := promotable(folded[i], ix, block)
 		switch {
 		case inTable[w] && why != "":

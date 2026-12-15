@@ -133,7 +133,7 @@ Digits and symbols that the view reads as letters (`1` as `i`, `0` as `o`,
 `$` as `s`) are letters inside a match (`c0ck`). Outside it, the word goes
 on only through digits that reach a real letter (`c1ass` is one word);
 a symbol, a digit the view does not fold and the word digits `2`, `4` and
-`8` end it (`fuck4you`, `fuck!you`). A match made only of digits is a
+`8` end it (`shit4you`, `shit!you`). A match made only of digits is a
 number, not a word, wherever it stands (`455`, `ivan_455`, `Max19455`); a
 letter or a symbol in it makes it a word (`a55`, `@$$`).
 
@@ -210,17 +210,18 @@ repeats and removal of separators. Because of that:
   root that is never part of an ordinary word, and check it with
   `nickguard dryrun` on a list of real nicknames first. The English pack
   keeps almost every word whole-word for this reason, so `xbitchx` or
-  `myfuckname` pass. A service that wants them caught can add a stricter
+  `myshitname` pass. A service that wants them caught can add a stricter
   rule with the same pattern and its own key:
 
   ```csv
   pattern;action;match;category;locale
-  fuck;BLOCK;CONTAINS;profanity;en
+  shit;BLOCK;CONTAINS;profanity;en
   ```
 
-  With it `myfuckname` is blocked; so is every ordinary word that contains
-  the pattern, which for short patterns is many (`Scunthorpe`,
-  `SmartAssistant` and `DebtCheck` are why the pack does not do this).
+  With it `myshitname` is blocked; so is every ordinary word that contains
+  the pattern, which for short patterns is many (`Dikshit` and `Harshit`
+  here; `Scunthorpe`, `SmartAssistant` and `DebtCheck` are why the pack
+  does not do this in general).
 - **Add `ALLOW` rules** for ordinary words that contain a blocked root,
   rather than weakening the blocking rule.
 - **Masked letters need no rules.** A `*` or `?` inside a word of a nickname
@@ -285,13 +286,13 @@ the broadest rules first.
 - **Matching.** Covered: visual lookalikes, transliteration (Russian pack,
   digits included: `p1zda`, `pid0r`), repeated letters, separators inside a
   word in letter-by-letter spelling, invisible characters and combining
-  marks, camelCase boundaries. For whole-word rules `f_u_c_k`, `a_s_s` and
-  `a_ss` are caught; `fu_ck` and `as_s` are not. An upper-case letter
-  followed by a lower-case one is no boundary: `xXfuckXx` passes,
-  `xX_fuck_Xx` is caught. There is no morphology: list the forms you need,
+  marks, camelCase boundaries. For whole-word rules `s_h_i_t`, `a_s_s` and
+  `a_ss` are caught; `sh_it` and `as_s` are not. An upper-case letter
+  followed by a lower-case one is no boundary: `xXshitXx` passes,
+  `xX_shit_Xx` is caught. There is no morphology: list the forms you need,
   or use a root with `PREFIX` where that is safe.
 - **Digits.** A digit that reads as a letter and reaches a real letter
-  continues the word, so `fUck1you`, `ass1a`, `my4ss` and `d1ck5ucker`
+  continues the word, so `sHit1you`, `ass1a`, `my4ss` and `d1ck5ucker`
   pass. A digit standing for a Cyrillic letter in Latin text is read as a
   Latin letter (`3aebal` passes), and `ё` written as `yo` is not caught. The
   English pack does not fold `v` to `u` or `ph` to `f` (`fvck`, `phuck`
@@ -311,9 +312,12 @@ the broadest rules first.
   its 16 reserved service names (`admin`, `support`, `moderator`...) match
   the whole nickname only, so `Admin2024` passes.
   Mild words and words that are also ordinary words or names are `REVIEW`,
-  not `BLOCK`. Only 12 long words (`motherfucker`, `sonofabitch`,
-  `pornography` and a few more) are matched inside glued lower-case text;
-  every other word is whole-word, so `xbitchx` passes.
+  not `BLOCK`. Only 13 words are matched inside glued lower-case text and
+  across separators: 12 long words that pass a mechanical rule
+  (`motherfucker`, `sonofabitch`, `pornography` and a few more) and `fuck`
+  by decision (`fuckyou`, `xXfuckXx`, `fu_ck` are blocked, and so are
+  `Fuckel` and `ChefUckermark`); every other word is whole-word, so
+  `xbitchx` passes.
 - **Known false positives.** `assess` (repeat collapsing reads it as
   `asses`), `a552` (`5` reads as `s` next to a real letter), `boot` (the
   reserved `bot` and `бот`), and Latin words that are
