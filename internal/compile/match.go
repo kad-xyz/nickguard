@@ -185,8 +185,10 @@ func (s *Set) accept(e *Entry, sc *scan, start, end int) (Span, bool) {
 // acceptCode checks an occurrence [start, end) of the number code e: every
 // run of the occurrence is exactly as long as in the pattern, so that no
 // digit of the same run stands next to it, and the edges that the match
-// mode tests are word boundaries, which a neighbouring digit is not.
-// Separators may stand anywhere inside ("14_88").
+// mode tests are word boundaries, which a neighbouring digit is not. A code
+// split by separators ("14_88") must be made of groups of two digits or
+// more and must stand alone: no group of digits next to it across
+// separators ("12.14.88", "14_88_1" are other numbers).
 func (s *Set) acceptCode(e *Entry, sc *scan, start, end int, m rule.MatchMode) (Span, bool) {
 	t := sc.t
 	for k := start; k < end; k++ {
@@ -195,6 +197,9 @@ func (s *Set) acceptCode(e *Entry, sc *scan, start, end int, m rule.MatchMode) (
 		}
 	}
 	sp := Span{Start: t.Start[start], End: t.End[end-1]}
+	if split, ok := s.codeGroups(t.Orig, sp); !ok || split && s.groupNearby(t.Orig, sp) {
+		return Span{}, false
+	}
 	if m == rule.Contains || m == rule.Exact {
 		return sp, true
 	}
@@ -205,6 +210,54 @@ func (s *Set) acceptCode(e *Entry, sc *scan, start, end int, m rule.MatchMode) (
 		return Span{}, false
 	}
 	return sp, true
+}
+
+// codeGroups reports whether the code at span sp of orig is split by
+// separators, and whether it is acceptable: unsplit, or split into groups of
+// at least two digits. Invisible characters do not split a group.
+func (s *Set) codeGroups(orig []rune, sp Span) (split, ok bool) {
+	group, groups := 0, 0
+	for j := sp.Start; j < sp.End; j++ {
+		r := orig[j]
+		switch {
+		case unicode.IsNumber(r):
+			group++
+		case s.Options.StripInvisible && normalize.IsInvisible(r):
+		default:
+			if group > 0 {
+				if group < 2 {
+					return true, false
+				}
+				groups++
+			}
+			group = 0
+		}
+	}
+	if group > 0 {
+		if group < 2 {
+			return groups > 0, groups == 0
+		}
+		groups++
+	}
+	return groups > 1, true
+}
+
+// groupNearby reports whether a number stands next to the span sp of orig
+// across separators: walking out of the span over runes that are neither
+// letters nor numbers reaches a number.
+func (s *Set) groupNearby(orig []rune, sp Span) bool {
+	j := sp.Start - 1
+	for j >= 0 && !unicode.IsLetter(orig[j]) && !unicode.IsNumber(orig[j]) {
+		j--
+	}
+	if j >= 0 && j < sp.Start-1 && unicode.IsNumber(orig[j]) {
+		return true
+	}
+	j = sp.End
+	for j < len(orig) && !unicode.IsLetter(orig[j]) && !unicode.IsNumber(orig[j]) {
+		j++
+	}
+	return j < len(orig) && j > sp.End && unicode.IsNumber(orig[j])
 }
 
 // onePiece reports whether the occurrence [start, end) of t lies in one

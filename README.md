@@ -595,9 +595,12 @@ nickguard dryrun --rules new.csv --nicks nicks.txt --top 50
   locale enters the Russian views too and lifts the Cyrillic word as well.
 - Number codes are matched in ASCII digits and in the digits that NFKC
   turns into them (fullwidth `２２８`, superscript, mathematical digits);
-  other scripts' digits (`٢٢٨`) are not. Separators inside a code are
-  allowed, so `2.28`, `v2.2.8` and the date `12.14.88` are blocked too; a
-  phone-like `+7-999-228-14-88` is blocked, `89992281488` is not.
+  other scripts' digits (`٢٢٨`) are not. A code split by separators counts
+  only as groups of two digits or more with no other group of digits next to
+  it: `14_88` and `ivan_14_88` are blocked, the version `2.28`, `2_2_8` and
+  the dates `12.14.88`, `14.88.2000` are not. A contiguous code keeps the
+  simple rule, so the `228` of a phone-like `+7-999-228-14-88` or
+  `8-800-228` is blocked (its `14-88` is not); `89992281488` is not.
 - Mixed spellings are read by one view each, so a word that needs a third
   reading passes: `4` is `ч` in `mix`, so `cyк4`, `syk4` and `myd4k` (`4`
   for `а` next to `y` for `у`) pass; `c` is `с` there, so `mydac` passes;
@@ -654,7 +657,7 @@ go test -run '^$' -bench . -benchmem -count 5 .
 | Benchmark | Time per op | Memory per op | Allocations per op |
 |---|---|---|---|
 | `Check`, 8 runes, `ru` + `en`, every category | 4.9 µs | 12.6 KiB | 90 |
-| `Check`, 32 runes, `ru` + `en`, every category | 17.1 µs | 37.4 KiB | 107 |
+| `Check`, 32 runes, `ru` + `en`, every category | 17.2 µs | 37.4 KiB | 107 |
 | `Check`, 32 runes, 10 000 synthetic rules (`en` views) | 2.9 µs | 7.5 KiB | 23 |
 | `Reload` of `ru` + `en` and a small source | 8.6 ms | 19.7 MiB | 133 443 |
 | `SkeletonV1`, 32 runes | 2.3 µs | 396 B | 5 |

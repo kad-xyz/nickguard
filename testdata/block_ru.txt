@@ -421,7 +421,8 @@ uyeban	abuse
 
 # Offensive number codes, blocked by decision: 228 (the Russian drug
 # article) and 1488 (a neo-Nazi code), matched as a whole number, with no
-# digit next to them; separators may stand inside
+# digit next to them; a code split by separators only as groups of two
+# digits or more with no other group of digits next to it
 228	drugs
 228хуй	drugs
 ivan228	drugs
@@ -430,8 +431,6 @@ Ivan_228	drugs
 xX228Xx	drugs
 vasya-228	drugs
 Вася228	drugs
-2_2_8	drugs
-22_8	drugs
 228th	drugs
 a228b	drugs
 №228	drugs
@@ -444,7 +443,10 @@ ivan1488	hate_ethnic
 14-88	hate_ethnic
 14.88	hate_ethnic
 14 88	hate_ethnic
-1_4_8_8	hate_ethnic
+ivan_14_88	hate_ethnic
+14_88_ivan	hate_ethnic
+xX14-88Xx	hate_ethnic
+ivan14_88	hate_ethnic
 Ваня1488	hate_ethnic
 
 #!masked

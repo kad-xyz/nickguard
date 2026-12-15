@@ -20,8 +20,10 @@ type ViewPolicy struct {
 	// separators are removed, and every other view refuses such rules. A
 	// code matches a whole number: no digit may stand next to it, and each
 	// run of a repeated digit must be as long as in the pattern ("2228" is
-	// no "228"). Separators may stand inside it ("14_88"). The view should
-	// keep digits as they are.
+	// no "228"). Separators may split it only into groups of two digits or
+	// more with no other group of digits next to it across separators:
+	// "14_88" matches, "2.28" and "12.14.88" do not. The view should keep
+	// digits as they are.
 	Numbers bool
 }
 

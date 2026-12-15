@@ -329,7 +329,7 @@ func TestNumberCodes(t *testing.T) {
 	g := newGuard(t, nickguard.WithPacks(ru.Pack()))
 	for nick, category := range map[string]string{
 		"228": "drugs", "ivan228": "drugs", "Ivan_228": "drugs", "228ivan": "drugs",
-		"xX228Xx": "drugs", "vasya-228": "drugs", "2_2_8": "drugs", "Вася228": "drugs",
+		"xX228Xx": "drugs", "vasya-228": "drugs", "Вася228": "drugs",
 		"1488": "hate_ethnic", "ivan1488": "hate_ethnic", "14_88": "hate_ethnic",
 		"14-88": "hate_ethnic", "14.88": "hate_ethnic", "14 88": "hate_ethnic",
 	} {
@@ -340,6 +340,7 @@ func TestNumberCodes(t *testing.T) {
 	}
 	for _, nick := range []string{
 		"1228", "2280", "22800", "12281", "user2289", "14880", "21488", "2024", "1988", "88", "28", "22",
+		"2.28", "2_2_8", "12.14.88", "14.88.2000", "01-14-88",
 	} {
 		if d := g.Check(nick); d.Action != rule.None {
 			t.Errorf("Check(%q) = %s with findings %+v, want NONE", nick, d.Action, d.Findings)

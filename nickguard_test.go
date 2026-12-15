@@ -873,23 +873,36 @@ func TestCheckNumberCodes(t *testing.T) {
 		t.Fatalf("New: %v", err)
 	}
 	for _, nick := range []string{
-		"228", "ivan228", "Ivan_228", "228ivan", "xX228Xx", "vasya-228", "2_2_8", "22_8",
-		"1488", "ivan1488", "14_88", "14-88", "14.88", "Ivan.14.88", "(228)",
+		"228", "ivan228", "Ivan_228", "228ivan", "xX228Xx", "vasya-228", "(228)", "228_228", "ivan_228", "228_ivan",
+		"1488", "ivan1488", "14_88", "14-88", "14.88", "14 88", "Ivan.14.88",
+		"ivan_14_88", "14_88_ivan", "xX14-88Xx", "ivan14_88", "14\u200b_88",
 	} {
 		d := g.Check(nick)
-		if d.Action != rule.Block || len(d.Findings) != 1 || d.Findings[0].View != "num" {
-			t.Errorf("Check(%q) = %s with findings %+v, want one BLOCK finding from num", nick, d.Action, d.Findings)
+		ok := d.Action == rule.Block && len(d.Findings) > 0
+		for _, f := range d.Findings {
+			ok = ok && f.View == "num"
+		}
+		if !ok {
+			t.Errorf("Check(%q) = %s with findings %+v, want BLOCK from num only", nick, d.Action, d.Findings)
 		}
 	}
 	for _, nick := range []string{
 		"1228", "2280", "22800", "12281", "user2289", "14880", "21488", "2024", "1988", "88", "28", "22",
 		"2288", "2228", "14888", "11488",
+		// A split code: every group has two digits or more and stands alone.
+		"2.28", "22_8", "2_2_8", "v2.2.8", "1_488", "148_8", "1_4_8_8",
+		"12.14.88", "14.88.2000", "01-14-88", "14_88_1", "1_14_88", "8-14-88",
 		"ггв", "ичвв", // the codes do not enter the letter view
 		"505", // a letter rule matched only by digits is still a number
 	} {
 		if d := g.Check(nick); d.Action != rule.None {
 			t.Errorf("Check(%q) = %s with findings %+v, want NONE", nick, d.Action, d.Findings)
 		}
+	}
+	// A contiguous code keeps its simple rule even inside a chain of groups:
+	// "228" is caught in a phone-like number, the split "14-88" is not.
+	if d := g.Check("+7-999-228-14-88"); len(d.Findings) != 1 || d.Findings[0].Rule.Pattern != "228" {
+		t.Errorf("Check(+7-999-228-14-88): findings %+v, want only 228", d.Findings)
 	}
 	if d := g.Check("с0с"); d.Action != rule.Block {
 		t.Errorf("Check(с0с) = %s, want BLOCK", d.Action)

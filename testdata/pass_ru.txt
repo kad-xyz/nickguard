@@ -634,7 +634,19 @@ k4ter
 Kyiv Mykola Myron Lyuba Yuri Sykora mydryi mydrost myzyka sydba hydozhnik hytor pyshkin sykno syhar hyligan hylahyp syvenir mykha mytnyi pyteshestvie sykhoi ysy dyhi hydoi hydenkii sykonnyi syknom hyliganka myd kyrtka lyk dysh hyzhe sykina 3ebra 6aba 9blok0 4ai 4asy 6elka
 
 # Numbers around the offensive codes 228 and 1488: a longer number that
-# holds their digits is another number
+# holds their digits is another number, and so is a code split into a
+# one-digit group or standing in a chain of groups (dates, versions)
+2.28
+22_8
+2_2_8
+v2.2.8
+1_488
+148_8
+1_4_8_8
+12.14.88
+14.88.2000
+01-14-88
+14_88_1
 0228
 2280
 1228
