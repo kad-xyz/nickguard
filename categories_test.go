@@ -21,9 +21,9 @@ func catPack() nickguard.Pack {
 			r("внешнее", rule.Token, rule.Block, "external", "c"),
 		},
 		Categories: []nickguard.Category{
-			{Name: "hate_ethnic", Group: "hate", Default: true},
-			{Name: "hate_lgbt", Group: "hate", Default: true},
-			{Name: "politics_figure", Group: "politics", Default: false},
+			{Name: "hate_ethnic", Group: "hate"},
+			{Name: "hate_lgbt", Group: "hate"},
+			{Name: "politics_figure", Group: "politics", DefaultOff: true},
 		},
 	}
 }
@@ -57,6 +57,15 @@ func TestCategoryPrefixAndDefaults(t *testing.T) {
 	expectAction(t, g, "радуга", rule.Block)
 	expectAction(t, g, "политик", rule.None)  // disabled by default
 	expectAction(t, g, "внешнее", rule.Block) // undescribed category is enabled
+
+	// A category declared with the zero value is on, like an undeclared one.
+	p := catPack()
+	p.Categories = append(p.Categories, nickguard.Category{Name: "external"})
+	g, err = nickguard.New(nickguard.WithPacks(p))
+	if err != nil {
+		t.Fatal(err)
+	}
+	expectAction(t, g, "внешнее", rule.Block)
 
 	g, err = nickguard.New(nickguard.WithPacks(catPack()), nickguard.WithoutCategories("hate_*"))
 	if err != nil {

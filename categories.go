@@ -6,12 +6,13 @@ import (
 	"github.com/kad-xyz/nickguard/rule"
 )
 
-// Category describes a rule category of a pack.
+// Category describes a rule category of a pack. The zero value of
+// DefaultOff keeps the category on, as for a category no pack declares.
 type Category struct {
 	Name        string
 	Group       string
 	Description string
-	Default     bool // enabled unless switched off
+	DefaultOff  bool // off unless WithCategories or WithOnlyCategories turns it on
 }
 
 // categoryAction replaces the action of the rules of matching categories.
@@ -23,7 +24,7 @@ type categoryAction struct {
 // categoryFilter decides which categories are enabled and which action
 // their rules take.
 type categoryFilter struct {
-	defaults map[string]bool // categories described by packs -> enabled by default
+	defaults map[string]bool // categories described by packs -> enabled by default (on if any pack has it on)
 	with     []string
 	without  []string
 	only     []string
@@ -44,7 +45,7 @@ func newCategoryFilter(packs []Pack, c *config) *categoryFilter {
 	}
 	for _, p := range packs {
 		for _, cat := range p.Categories {
-			f.defaults[cat.Name] = f.defaults[cat.Name] || cat.Default
+			f.defaults[cat.Name] = f.defaults[cat.Name] || !cat.DefaultOff
 		}
 	}
 	return f

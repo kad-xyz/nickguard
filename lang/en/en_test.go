@@ -49,7 +49,7 @@ func TestRules(t *testing.T) {
 		if c.Name == "" || c.Group == "" || c.Description == "" {
 			t.Errorf("incomplete category %+v", c)
 		}
-		if !c.Default {
+		if c.DefaultOff {
 			t.Errorf("category %s is off by default", c.Name)
 		}
 		described[c.Name] = true

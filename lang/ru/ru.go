@@ -15,7 +15,6 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
-	"strconv"
 	"strings"
 	"sync"
 
@@ -146,7 +145,9 @@ func readRules(fsys fs.FS, name string) ([]rule.Rule, error) {
 }
 
 // readCategories parses the category file: a semicolon-separated table with
-// the header name;group;default;description.
+// the header name;group;default;description. The default column is "on" or
+// "off" (in any case): whether the category is checked when no category
+// option names it.
 func readCategories(fsys fs.FS, name string) ([]nickguard.Category, error) {
 	b, err := fs.ReadFile(fsys, name)
 	if err != nil {
@@ -200,13 +201,25 @@ func readCategories(fsys fs.FS, name string) ([]nickguard.Category, error) {
 			errs = append(errs, fmt.Errorf("ru: %s: line %d: empty name", name, line))
 			continue
 		}
-		def, err := strconv.ParseBool(field("default"))
+		off, err := parseDefault(field("default"))
 		if err != nil {
-			errs = append(errs, fmt.Errorf("ru: %s: line %d: invalid default %q", name, line, field("default")))
+			errs = append(errs, fmt.Errorf("ru: %s: line %d: %w", name, line, err))
 			continue
 		}
-		c.Default = def
+		c.DefaultOff = off
 		cats = append(cats, c)
 	}
 	return cats, errors.Join(errs...)
+}
+
+// parseDefault reads the default column of the category file: "on" or
+// "off", in any case. It reports whether the category is off by default.
+func parseDefault(v string) (off bool, err error) {
+	switch strings.ToLower(strings.TrimSpace(v)) {
+	case "on":
+		return false, nil
+	case "off":
+		return true, nil
+	}
+	return false, fmt.Errorf("invalid default %q: want on or off", v)
 }

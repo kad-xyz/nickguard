@@ -114,8 +114,8 @@ func TestCategories(t *testing.T) {
 		t.Fatal("no categories")
 	}
 	for _, c := range p.Categories {
-		if !c.Default {
-			t.Errorf("category %q: Default = false, want true", c.Name)
+		if c.DefaultOff {
+			t.Errorf("category %q is off by default", c.Name)
 		}
 		if c.Group == "" || c.Description == "" {
 			t.Errorf("category %q: empty group or description", c.Name)

@@ -47,7 +47,7 @@ func testRules() []rule.Rule {
 }
 
 func testPack() nickguard.Pack {
-	cat := func(name string) nickguard.Category { return nickguard.Category{Name: name, Default: true} }
+	cat := func(name string) nickguard.Category { return nickguard.Category{Name: name} }
 	return nickguard.Pack{
 		Name:     "t",
 		Language: testLang,

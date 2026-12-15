@@ -17,7 +17,6 @@ import (
 	"io"
 	"io/fs"
 	"slices"
-	"strconv"
 	"strings"
 	"sync"
 
@@ -164,7 +163,9 @@ func readRules() ([]rule.Rule, error) {
 	return rules, errors.Join(errs...)
 }
 
-// readCategories parses categories.csv: name;group;default;description.
+// readCategories parses categories.csv: name;group;default;description. The
+// default column is "on" or "off" (in any case): whether the category is
+// checked when no category option names it.
 func readCategories() ([]nickguard.Category, error) {
 	const file = "categories.csv"
 	b, err := files.ReadFile(file)
@@ -200,9 +201,9 @@ func readCategories() ([]nickguard.Category, error) {
 			break
 		}
 		line, _ := cr.FieldPos(0)
-		on, err := strconv.ParseBool(strings.TrimSpace(rec[2]))
+		off, err := parseDefault(rec[2])
 		if err != nil {
-			errs = append(errs, fmt.Errorf("en: %s: line %d: invalid default %q", file, line, rec[2]))
+			errs = append(errs, fmt.Errorf("en: %s: line %d: %w", file, line, err))
 			continue
 		}
 		name := strings.TrimSpace(rec[0])
@@ -213,9 +214,21 @@ func readCategories() ([]nickguard.Category, error) {
 		cats = append(cats, nickguard.Category{
 			Name:        name,
 			Group:       strings.TrimSpace(rec[1]),
-			Default:     on,
+			DefaultOff:  off,
 			Description: strings.TrimSpace(rec[3]),
 		})
 	}
 	return cats, errors.Join(errs...)
+}
+
+// parseDefault reads the default column of categories.csv: "on" or "off",
+// in any case. It reports whether the category is off by default.
+func parseDefault(v string) (off bool, err error) {
+	switch strings.ToLower(strings.TrimSpace(v)) {
+	case "on":
+		return false, nil
+	case "off":
+		return true, nil
+	}
+	return false, fmt.Errorf("invalid default %q: want on or off", v)
 }

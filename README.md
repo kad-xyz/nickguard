@@ -220,8 +220,10 @@ policies, rules and categories.
 | `en` | `profanity`, `abuse`, `sexual`, `hate_ethnic`, `hate_lgbt`, `hate_disability`, `extremism`, `child_abuse` |
 
 All built-in categories are on by default. A pack may declare a category off
-by default; a category that no pack declares (for example one used only in
-your own rule file) is on.
+by default (`nickguard.Category{DefaultOff: true}`; in the `categories.csv`
+of the built-in packs, `off` in the `default` column); a category declared
+without it, and one that no pack declares (for example one used only in your
+own rule file), is on.
 
 | Option | Effect |
 |---|---|

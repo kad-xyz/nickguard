@@ -1,9 +1,9 @@
 name;group;default;description
-profanity;profanity;true;Swear words and general vulgarity
-abuse;abuse;true;Insults and body shaming
-sexual;sexual;true;Sexual terms and crude anatomy
-hate_ethnic;hate;true;Racial and ethnic slurs
-hate_lgbt;hate;true;Homophobic and transphobic slurs
-hate_disability;hate;true;Ableist slurs
-extremism;extremism;true;Extremist movements and symbols
-child_abuse;child_abuse;true;Sexual abuse of children
+profanity;profanity;on;Swear words and general vulgarity
+abuse;abuse;on;Insults and body shaming
+sexual;sexual;on;Sexual terms and crude anatomy
+hate_ethnic;hate;on;Racial and ethnic slurs
+hate_lgbt;hate;on;Homophobic and transphobic slurs
+hate_disability;hate;on;Ableist slurs
+extremism;extremism;on;Extremist movements and symbols
+child_abuse;child_abuse;on;Sexual abuse of children
