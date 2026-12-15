@@ -3,24 +3,31 @@ package nickguard
 import (
 	"sort"
 
+	"github.com/kad-xyz/nickguard/internal/compile"
+
 	"github.com/kad-xyz/nickguard/rule"
 )
 
-// codeRuleMatch is the finding code of dictionary rules.
-const codeRuleMatch = "rule.match"
+// CodeRuleMatch is the finding code of dictionary rules.
+const CodeRuleMatch = "rule.match"
+
+// SkeletonView is the View of a finding of a Reserved rule found by
+// comparing lookalike keys (SkeletonV1) rather than through a view of a
+// pack; its Pack is the locale of the rule.
+const SkeletonView = compile.SkeletonView
 
 // Span is a half-open range of runes of the original nickname.
 type Span struct{ Start, End int }
 
 // Finding is one reason behind a decision.
 type Finding struct {
-	Code     string // "rule.match" or the code of a custom or form check
+	Code     string // CodeRuleMatch or the code of a custom or form check
 	Action   rule.Action
 	Category string
 	Severity rule.Severity
 	Rule     *rule.Rule // the matched rule; nil for other findings. Do not modify.
 	Span     Span       // in runes of the original nickname
-	View     string     // view that found the rule; "" for other findings
+	View     string     // view that found the rule, SkeletonView for a lookalike key match; "" for other findings
 	Pack     string
 }
 
@@ -29,7 +36,7 @@ type Decision struct {
 	Nick   string
 	Action rule.Action // the strictest action of the findings, or None
 	// Findings are ordered by action strictness (Block, Reserved, Review,
-	// then the rest); on a tie "rule.match" findings come before other
+	// then the rest); on a tie CodeRuleMatch findings come before other
 	// codes, then by Span.Start. Findings equal on all three keys keep the
 	// order they were produced in: dictionary matches first, then custom
 	// checks in the order passed to WithChecks, each in the order it
@@ -107,7 +114,7 @@ func decide(nick string, fs []Finding) Decision {
 		if sa, sb := strictness(a.Action), strictness(b.Action); sa != sb {
 			return sa > sb
 		}
-		if ma, mb := a.Code == codeRuleMatch, b.Code == codeRuleMatch; ma != mb {
+		if ma, mb := a.Code == CodeRuleMatch, b.Code == CodeRuleMatch; ma != mb {
 			return ma
 		}
 		return a.Span.Start < b.Span.Start

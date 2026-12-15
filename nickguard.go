@@ -168,7 +168,7 @@ func (g *Guard) Check(nick string) Decision {
 		r := m.Entry.Rule
 		pack, view := set.ViewName(m)
 		findings = append(findings, Finding{
-			Code:     codeRuleMatch,
+			Code:     CodeRuleMatch,
 			Action:   m.Entry.Action,
 			Category: r.Category,
 			Severity: r.Severity,

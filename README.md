@@ -76,8 +76,9 @@ after the check has run).
 A `Finding` has a `Code`, an `Action`, the `Category` and `Severity` of the
 rule, the matched `Rule` (nil for form and custom checks), a `Span` in runes
 of the original nickname, and the `Pack` and `View` that found it. Codes are
-stable strings and part of the API: `rule.match` for dictionary rules,
-`form.*` for form checks, your own codes for your checks.
+stable strings and part of the API: `rule.match` (`nickguard.CodeRuleMatch`)
+for dictionary rules, `form.*` for form checks, your own codes for your
+checks.
 
 `Check` always runs both the dictionary rules and the other checks; no check
 stops the others. Findings are ordered by strictness; on a tie, dictionary
@@ -341,7 +342,7 @@ mapping would be a new function, `SkeletonV2`, next to this one.
 
 `RESERVED` rules are matched twice: as ordinary rules through the views, and
 by comparing the key of the whole nickname with the key of the pattern (such
-findings have `View` `skeleton`). The key comparison runs for nicknames of up
+findings have `View` `skeleton`, `nickguard.SkeletonView`). The key comparison runs for nicknames of up
 to 256 runes.
 
 ## Updating rules at run time
