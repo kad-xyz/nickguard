@@ -143,6 +143,21 @@ func TestNicks(t *testing.T) {
 		{"bass", rule.None},
 		{"grape", rule.None},
 		{"analyst", rule.None},
+
+		// An allow-listed word with a case change inside counts only as a
+		// word of its own.
+		{"TomAss", rule.Block},
+		{"BobAss", rule.Block},
+		{"TommAss", rule.Block},
+		{"PeaCockk", rule.None},
+		{"CumBerr", rule.None},
+		{"MagnaCumLaudee", rule.None},
+		{"MagnaCumLaude", rule.None},
+		{"PeaCock", rule.None},
+		{"ClassAct", rule.None},
+		{"TomMass", rule.None},
+		{"AssAssin", rule.None},
+		{"Assassin", rule.None},
 	}
 	for _, tt := range tests {
 		d := g.Check(tt.nick)

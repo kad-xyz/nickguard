@@ -93,6 +93,8 @@ func (s *Set) accept(e *Entry, sc *scan, start, end int) (Span, bool) {
 			}
 		}
 		sp := Span{Start: t.Start[start], End: t.End[last]}
+		// An exact match is the whole nickname, so a case change inside
+		// it leaves it standing as a word.
 		if e.Action == rule.Allow &&
 			!s.onePiece(t, start, end, t.PieceOff[start], t.PieceOff[last]+t.PieceNum[last], sp) {
 			return Span{}, false
@@ -137,6 +139,18 @@ func (s *Set) accept(e *Entry, sc *scan, start, end int) (Span, bool) {
 	if e.Action == rule.Allow && !s.onePiece(t, start, end, firstLo, lastHi, sp) {
 		return Span{}, false
 	}
+	// An allow match with a camelCase junction inside counts only when it
+	// stands as a word itself: "mAss" and "TomClAss" keep their allowed
+	// word, "TomAss" does not ("o|m" is no boundary). The word is the part
+	// scanned for the junction with its same-case end repeats, so "TomMasS"
+	// keeps "MasS" and "PeaCockk" keeps "PeaCockk".
+	if e.Action == rule.Allow {
+		if w, ok := caseChange(e, t, start, end, firstLo, lastHi, sp); ok &&
+			(!s.boundary(sc, w, w.Start, s.before(t.Orig, w.Start)) ||
+				!s.boundary(sc, w, w.End-1, s.after(t.Orig, w.End))) {
+			return Span{}, false
+		}
+	}
 	if m == rule.Contains {
 		return sp, true
 	}
@@ -157,8 +171,7 @@ func (s *Set) accept(e *Entry, sc *scan, start, end int) (Span, bool) {
 // piece of the nickname, as an allow-listed word must ("m_ass" is no
 // "mass", nor is "m_a_s_s"): no separator between its runs, a single piece
 // in every run (the first run uses the pieces from firstLo on, the last run
-// those before lastHi), and no invisible character inside the span sp.
-// Repeats, case and lookalikes inside the piece are fine.
+// those before lastHi) and no invisible character inside the span sp.
 func (s *Set) onePiece(t *normalize.Text, start, end, firstLo, lastHi int, sp Span) bool {
 	last := end - 1
 	for k := start; k < end; k++ {
@@ -184,6 +197,62 @@ func (s *Set) onePiece(t *normalize.Text, start, end, firstLo, lastHi int, sp Sp
 		}
 	}
 	return true
+}
+
+// caseChange reports whether the occurrence [start, end) of t, with span
+// sp, has a lower-case letter followed by an upper-case one inside, and
+// returns the part of sp it scans for it. Such a change is the
+// camelCase junction that sets a word off ("TomAss"). Real letters are
+// compared through lookalikes and other non-letters between them. An edge
+// run counts only the repeats the pattern needs next to the rest of the
+// word, so the "m" of "Tom" does not join the "Mass" of "TomMass" while the
+// extra "m" of "TommAss" stays out and "mA" is a change inside. A
+// single-run occurrence has no rest of the word: it scans the last repeats
+// its run needs, which is enough to see a change before them. The returned
+// part is extended over the extra end repeats in the same case, so that a
+// repeated end letter ("PeaCockk") does not cut the word off itself.
+func caseChange(e *Entry, t *normalize.Text, start, end, firstLo, lastHi int, sp Span) (Span, bool) {
+	last := end - 1
+	lo, hi := sp.Start, sp.End
+	if p := firstLo; t.PieceEnd[p]-t.PieceStart[p] == t.PieceRun[p] {
+		lo = max(lo, t.PieceEnd[p]-e.Run[0])
+	}
+	if p := lastHi - 1; start != last && t.PieceEnd[p]-t.PieceStart[p] == t.PieceRun[p] {
+		hi = min(hi, t.PieceStart[p]+e.Run[len(e.Run)-1])
+	}
+	prevLower := false
+	for j := lo; j < hi; j++ {
+		r := t.Orig[j]
+		if !unicode.IsLetter(r) {
+			continue
+		}
+		if prevLower && unicode.IsUpper(r) {
+			// The word whose edges are tested takes back the extra
+			// repeats of its end runs that keep the case of the adjacent
+			// scanned letter: "mmAss" and "mAsss" stand whole, while
+			// "MmAss" and "mAsSs" stop at "M|m" and "S|s".
+			for lo > sp.Start && letterCase(t.Orig[lo-1]) == letterCase(t.Orig[lo]) {
+				lo--
+			}
+			for hi < sp.End && letterCase(t.Orig[hi]) == letterCase(t.Orig[hi-1]) {
+				hi++
+			}
+			return Span{Start: lo, End: hi}, true
+		}
+		prevLower = unicode.IsLower(r)
+	}
+	return Span{}, false
+}
+
+// letterCase classifies r as upper-case (1), lower-case (2) or caseless (0).
+func letterCase(r rune) int {
+	switch {
+	case unicode.IsUpper(r):
+		return 1
+	case unicode.IsLower(r):
+		return 2
+	}
+	return 0
 }
 
 // trimRepeats leaves out of the span sp the lookalikes at its edges that

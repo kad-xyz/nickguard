@@ -371,7 +371,7 @@ func TestCheckLongLookalikeRuns(t *testing.T) {
 }
 
 // allowGuard builds the digit stub pack with a blocking rule for "ass" in
-// the given mode and the allow rule "mass" (CONTAINS).
+// the given mode and the allow rules "mass" and "class" (CONTAINS).
 func allowGuard(t *testing.T, assMode rule.MatchMode) *nickguard.Guard {
 	t.Helper()
 	g, err := nickguard.New(nickguard.WithPacks(nickguard.Pack{
@@ -380,6 +380,7 @@ func allowGuard(t *testing.T, assMode rule.MatchMode) *nickguard.Guard {
 		Rules: []rule.Rule{
 			r("ass", assMode, rule.Block, "profanity", "d"),
 			r("mass", rule.Contains, rule.Allow, "", "d"),
+			r("class", rule.Contains, rule.Allow, "", "d"),
 		},
 	}))
 	if err != nil {
@@ -391,7 +392,7 @@ func allowGuard(t *testing.T, assMode rule.MatchMode) *nickguard.Guard {
 // An allow-listed word is a word a reader sees whole: an ALLOW match must
 // not cross a separator or an invisible character, and spelling it letter
 // by letter does not make it either. Repeats, case and lookalikes still
-// fold as usual; a case change inside the allowed word is accepted.
+// fold as usual (case changes are covered by TestCheckAllowCaseChange).
 func TestCheckAllowStaysInOnePiece(t *testing.T) {
 	tok := allowGuard(t, rule.Token)
 	for nick, span := range map[string]nickguard.Span{
@@ -416,7 +417,10 @@ func TestCheckAllowStaysInOnePiece(t *testing.T) {
 
 	// With "ass" as a substring the allow rule decides.
 	sub := allowGuard(t, rule.Contains)
-	for _, nick := range []string{"mass", "Mass", "MASS", "mAss", "maass", "massive", "m4ss", "m@ss"} {
+	// "mAss" has a lower-to-upper change inside the allowed word, but the
+	// allowed word is the whole nickname, so it still stands as a word (see
+	// TestCheckAllowCaseChange).
+	for _, nick := range []string{"mass", "Mass", "MASS", "maass", "massive", "m4ss", "m@ss", "mAss"} {
 		expectAction(t, sub, nick, rule.None)
 	}
 	for nick, span := range map[string]nickguard.Span{
@@ -429,6 +433,62 @@ func TestCheckAllowStaysInOnePiece(t *testing.T) {
 		if len(d.Findings) != 1 || d.Findings[0].Span != span {
 			t.Errorf("Check(%q): want one finding with span %v, got %+v", nick, span, d.Findings)
 		}
+	}
+}
+
+// The capital that sets a blocked word off in camelCase may also cut an
+// allow-listed word around it. An ALLOW match with a lower-case letter
+// followed by an upper-case one inside (real letters, read through
+// lookalikes) counts only when it stands as a word itself: it must pass the
+// word-boundary test at both of its edges. "TomAss" is no "mass" ("o|m" is
+// no boundary), while "mAss" and "TomClAss" are. Without a case change
+// inside, an allow match still works inside longer words ("BigMassive").
+//
+// An edge run of the allow match counts only the repeats the pattern needs
+// next to the rest of the word, so the "m" of "Tom" does not join the "Mass"
+// of "TomMass", while the extra "m" of "TommAss" stays outside the scanned
+// part and leaves the change "mA" inside it. A single-run pattern scans the
+// last repeats its run needs. The edges are then tested on the scanned part
+// extended over the extra repeats of its end runs that keep the case of the
+// adjacent scanned letter: "mmAss" and "mAsss" stand as words, while in
+// "TommAss" the edge is "o|m", in "MmAss" it is "M|m" and in "mAsSs" it is
+// "S|s", none of them a boundary.
+func TestCheckAllowCaseChange(t *testing.T) {
+	for _, mode := range []rule.MatchMode{rule.Token, rule.Contains} {
+		g := allowGuard(t, mode)
+		for nick, span := range map[string]nickguard.Span{
+			"TomAss":   {Start: 3, End: 6},
+			"tomAss":   {Start: 3, End: 6},
+			"TommAss":  {Start: 4, End: 7},
+			"tomMmAss": {Start: 5, End: 8},
+			"massAss":  {Start: 4, End: 7},
+			"MassAss":  {Start: 4, End: 7},
+			"xmAss":    {Start: 2, End: 5},
+			"xm4Ss":    {Start: 2, End: 5}, // lookalike 4: m, then S
+			"mAsSs":    {Start: 1, End: 5}, // "S|s" stops the extension
+			"MmAss":    {Start: 2, End: 5}, // "M|m" stops the extension
+		} {
+			d := expectAction(t, g, nick, rule.Block)
+			if len(d.Findings) != 1 || d.Findings[0].Span != span {
+				t.Errorf("%s: Check(%q): want one finding with span %v, got %+v", mode, nick, span, d.Findings)
+			}
+		}
+		for _, nick := range []string{
+			"mass", "Mass", "MASS", "MAss", "Massive", "TomMass", "tomMass", "TomMasS", "BigMassive",
+			"Class", "CLASS", "mAss", "m4Ss", "ClAss", "Tom_ClAss", "TomClAss",
+			// Extra repeats of an end letter in the same case belong to
+			// the word whose edges are tested.
+			"mmAss", "Tom_mmAss", "mAsss", "mAssss", "ClAsss", "CCllAss",
+		} {
+			expectAction(t, g, nick, rule.None)
+		}
+	}
+	// "mAssx": the allow match has no right boundary ("s|x"), so it does
+	// not count; "Ass" has none either, so only a substring rule finds it.
+	expectAction(t, allowGuard(t, rule.Token), "mAssx", rule.None)
+	d := expectAction(t, allowGuard(t, rule.Contains), "mAssx", rule.Block)
+	if len(d.Findings) != 1 || d.Findings[0].Span != (nickguard.Span{Start: 1, End: 4}) {
+		t.Errorf("Check(%q): want one finding with span [1,4), got %+v", "mAssx", d.Findings)
 	}
 }
 
