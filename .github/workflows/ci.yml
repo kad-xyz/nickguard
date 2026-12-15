@@ -36,12 +36,20 @@ jobs:
   leak:
     name: forbidden strings
     runs-on: ubuntu-latest
+    env:
+      NICKGUARD_FORBIDDEN: ${{ secrets.NICKGUARD_FORBIDDEN }}
     steps:
+      - name: no list of forbidden strings
+        if: env.NICKGUARD_FORBIDDEN == ''
+        run: echo "The NICKGUARD_FORBIDDEN secret is not available; the check is skipped."
       - uses: actions/checkout@v4
+        if: env.NICKGUARD_FORBIDDEN != ''
       - uses: actions/setup-go@v5
+        if: env.NICKGUARD_FORBIDDEN != ''
         with:
           go-version: stable
       - name: check tracked files
+        if: env.NICKGUARD_FORBIDDEN != ''
         env:
           NICKGUARD_LEAK_STRICT: "1"
         run: go test -run '^TestNoForbiddenStrings$' -count=1 -v .

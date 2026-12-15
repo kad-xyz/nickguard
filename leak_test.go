@@ -14,13 +14,32 @@ import (
 // silently there.
 const leakStrictEnv = "NICKGUARD_LEAK_STRICT"
 
-// forbiddenStrings returns the strings that must not appear in any tracked
-// file. They are assembled from parts so that this file does not contain
-// them itself.
-func forbiddenStrings() []string {
-	return []string{
-		"inter" + "chess",
-		"интер" + "чесс",
+// forbiddenEnv names the environment variable with the strings that must
+// not appear in any tracked file: a comma-separated list, compared in any
+// letter case. The list is kept out of the repository; CI passes it from a
+// repository secret.
+const forbiddenEnv = "NICKGUARD_FORBIDDEN"
+
+// parseForbidden splits the value of forbiddenEnv into lower-case strings,
+// dropping empty entries.
+func parseForbidden(v string) []string {
+	var out []string
+	for _, s := range strings.Split(v, ",") {
+		if s = strings.ToLower(strings.TrimSpace(s)); s != "" {
+			out = append(out, s)
+		}
+	}
+	return out
+}
+
+func TestParseForbidden(t *testing.T) {
+	got := parseForbidden(" Foo, ,BAR,,Ünï ")
+	want := []string{"foo", "bar", "ünï"}
+	if strings.Join(got, "|") != strings.Join(want, "|") {
+		t.Errorf("parseForbidden = %q, want %q", got, want)
+	}
+	if got := parseForbidden(" , "); len(got) != 0 {
+		t.Errorf("parseForbidden of separators only = %q, want none", got)
 	}
 }
 
@@ -35,9 +54,13 @@ func leakSkip(t *testing.T, format string, args ...any) {
 
 // TestNoForbiddenStrings checks that no file tracked by git contains a
 // forbidden string in any letter case, in its name or in its content. It is
-// skipped when git or the repository is not available, for example when the
-// module is used from the module cache.
+// skipped when the list is not given, or when git or the repository is not
+// available, for example when the module is used from the module cache.
 func TestNoForbiddenStrings(t *testing.T) {
+	needles := parseForbidden(os.Getenv(forbiddenEnv))
+	if len(needles) == 0 {
+		leakSkip(t, "%s is empty", forbiddenEnv)
+	}
 	git, err := exec.LookPath("git")
 	if err != nil {
 		leakSkip(t, "git not found: %v", err)
@@ -61,7 +84,6 @@ func TestNoForbiddenStrings(t *testing.T) {
 		leakSkip(t, "git ls-files: %v", err)
 	}
 
-	needles := forbiddenStrings()
 	files := 0
 	for _, name := range strings.Split(string(out), "\x00") {
 		if name == "" {
