@@ -201,8 +201,12 @@ func Build(c Config) (*Set, []Warning) {
 	for i := range list {
 		s.Rules[i] = list[i].rule
 		r := &s.Rules[i]
-		var empty, single bool
+		var empty, single, entered bool
 		code := isCode(r.Pattern, popts)
+		if code && r.Match != rule.Token && r.Match != rule.Exact {
+			warns = append(warns, Warning{Rule: *r, Msg: "number code needs TOKEN or EXACT: a code matches a whole number"})
+			continue
+		}
 		for _, vi := range list[i].views {
 			if policies[vi].Numbers != code {
 				continue // not admitted whatever it folds to; saves the fold
@@ -223,6 +227,7 @@ func Build(c Config) (*Set, []Warning) {
 			if !policies[vi].admits(r.Action, r.Match, n, code) {
 				continue
 			}
+			entered = true
 			v.ByLen[n] = append(v.ByLen[n], len(v.Entries))
 			v.Entries = append(v.Entries, Entry{Rule: r, Action: list[i].action, Runes: t.Runes, Run: t.Run, Code: code})
 		}
@@ -231,6 +236,13 @@ func Build(c Config) (*Set, []Warning) {
 		}
 		if single {
 			warns = append(warns, Warning{Rule: *r, Msg: "pattern folds to a single rune; " + r.Match.String() + " needs at least two"})
+		}
+		switch {
+		case entered || empty || single:
+		case code:
+			warns = append(warns, Warning{Rule: *r, Msg: "number code enters no view: no view of numbers among its packs"})
+		default:
+			warns = append(warns, Warning{Rule: *r, Msg: "rule enters no view: the view policies refuse it"})
 		}
 	}
 

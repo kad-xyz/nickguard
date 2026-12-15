@@ -237,6 +237,20 @@ func TestLintNumberCodes(t *testing.T) {
 	}
 }
 
+// Without a view of numbers a number code enters no view: lint reports it,
+// and check prints the warning.
+func TestNumberCodeWithoutView(t *testing.T) {
+	p := writeFile(t, "rules.csv", header+"8008;BLOCK;TOKEN;sexual;en\n")
+	code, out, _ := call(t, "", "lint", "--packs", "en", p)
+	if code != 1 || !strings.Contains(out, "number code enters no view") {
+		t.Errorf("lint: code = %d, output %q; want the number code reported", code, out)
+	}
+	_, _, errOut := call(t, "", "check", "--packs", "en", "--rules", p, "boob")
+	if !strings.Contains(errOut, "number code enters no view") {
+		t.Errorf("check: stderr %q; want the warning", errOut)
+	}
+}
+
 func TestLintChecks(t *testing.T) {
 	p := writeFile(t, "rules.csv", header+
 		"хуй;BLOCK;CONTAINS;profanity;ru\n"+ // 2
