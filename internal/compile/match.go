@@ -85,6 +85,9 @@ func (s *Set) accept(e *Entry, sc *scan, start, end int) (Span, bool) {
 	}
 	last := end - 1
 	m := e.Rule.Match
+	if e.Code {
+		return s.acceptCode(e, sc, start, end, m)
+	}
 
 	if m == rule.Exact {
 		for k := start; k < end; k++ {
@@ -175,6 +178,31 @@ func (s *Set) accept(e *Entry, sc *scan, start, end int) (Span, bool) {
 		if drop >= 0 {
 			sp.End = drop + 1
 		}
+	}
+	return sp, true
+}
+
+// acceptCode checks an occurrence [start, end) of the number code e: every
+// run of the occurrence is exactly as long as in the pattern, so that no
+// digit of the same run stands next to it, and the edges that the match
+// mode tests are word boundaries, which a neighbouring digit is not.
+// Separators may stand anywhere inside ("14_88").
+func (s *Set) acceptCode(e *Entry, sc *scan, start, end int, m rule.MatchMode) (Span, bool) {
+	t := sc.t
+	for k := start; k < end; k++ {
+		if t.Run[k] != e.Run[k-start] {
+			return Span{}, false
+		}
+	}
+	sp := Span{Start: t.Start[start], End: t.End[end-1]}
+	if m == rule.Contains || m == rule.Exact {
+		return sp, true
+	}
+	if m != rule.Suffix && !isBoundary(t.Orig, sp.Start, s.before(t.Orig, sp.Start)) {
+		return Span{}, false
+	}
+	if m != rule.Prefix && !isBoundary(t.Orig, sp.End-1, s.after(t.Orig, sp.End)) {
+		return Span{}, false
 	}
 	return sp, true
 }

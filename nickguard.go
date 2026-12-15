@@ -118,6 +118,7 @@ func (g *Guard) compileConfig(layers [][]rule.Rule) compile.Config {
 				cp.Policies[v.Name] = compile.Policy{
 					Actions:     append([]rule.Action(nil), pol.Actions...),
 					MinContains: pol.MinContains,
+					Numbers:     pol.Numbers,
 				}
 			}
 		}

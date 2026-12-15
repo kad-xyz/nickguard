@@ -841,3 +841,72 @@ func TestCheckDigitsOnlyMatchIsNumber(t *testing.T) {
 		expectAction(t, g, nick, rule.Block)
 	}
 }
+
+// numberPack returns a pack with a letter view that folds digits into
+// letters and a view of number codes, with the codes 228 and 1488 and one
+// letter rule.
+func numberPack() nickguard.Pack {
+	return nickguard.Pack{
+		Name: "n",
+		Language: &normalize.Language{
+			Code: "n",
+			Views: []normalize.View{
+				{Name: "cyr", Map: map[rune]string{'2': "г", '8': "в", '1': "и", '4': "ч", '5': "с", '0': "о"}},
+				{Name: "num"},
+			},
+		},
+		Policies: map[string]nickguard.ViewPolicy{"num": {Numbers: true}},
+		Rules: []rule.Rule{
+			r("228", rule.Token, rule.Block, "drugs", "n"),
+			r("1488", rule.Token, rule.Block, "hate", "n"),
+			r("сос", rule.Token, rule.Block, "abuse", "n"),
+		},
+		Categories: []nickguard.Category{{Name: "drugs"}, {Name: "hate"}, {Name: "abuse"}},
+	}
+}
+
+// A rule whose pattern is a number is a code: it enters only the views of
+// number codes, where it matches a whole number, with no digit next to it.
+func TestCheckNumberCodes(t *testing.T) {
+	g, err := nickguard.New(nickguard.WithPacks(numberPack()))
+	if err != nil {
+		t.Fatalf("New: %v", err)
+	}
+	for _, nick := range []string{
+		"228", "ivan228", "Ivan_228", "228ivan", "xX228Xx", "vasya-228", "2_2_8", "22_8",
+		"1488", "ivan1488", "14_88", "14-88", "14.88", "Ivan.14.88", "(228)",
+	} {
+		d := g.Check(nick)
+		if d.Action != rule.Block || len(d.Findings) != 1 || d.Findings[0].View != "num" {
+			t.Errorf("Check(%q) = %s with findings %+v, want one BLOCK finding from num", nick, d.Action, d.Findings)
+		}
+	}
+	for _, nick := range []string{
+		"1228", "2280", "22800", "12281", "user2289", "14880", "21488", "2024", "1988", "88", "28", "22",
+		"2288", "2228", "14888", "11488",
+		"ггв", "ичвв", // the codes do not enter the letter view
+		"505", // a letter rule matched only by digits is still a number
+	} {
+		if d := g.Check(nick); d.Action != rule.None {
+			t.Errorf("Check(%q) = %s with findings %+v, want NONE", nick, d.Action, d.Findings)
+		}
+	}
+	if d := g.Check("с0с"); d.Action != rule.Block {
+		t.Errorf("Check(с0с) = %s, want BLOCK", d.Action)
+	}
+}
+
+// Without a view of number codes a code rule enters no view.
+func TestCheckNumberCodesNeedTheirView(t *testing.T) {
+	p := numberPack()
+	p.Policies = nil
+	g, err := nickguard.New(nickguard.WithPacks(p))
+	if err != nil {
+		t.Fatalf("New: %v", err)
+	}
+	for _, nick := range []string{"228", "ггв", "ivan228"} {
+		if d := g.Check(nick); d.Action != rule.None {
+			t.Errorf("Check(%q) = %s with findings %+v, want NONE", nick, d.Action, d.Findings)
+		}
+	}
+}

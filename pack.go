@@ -15,6 +15,14 @@ type ViewPolicy struct {
 	// MinContains is the minimum folded pattern length of a Contains rule;
 	// 0 means no limit.
 	MinContains int
+	// Numbers makes the view a view of number codes ("228"): it admits only
+	// rules whose pattern is a number, made of decimal digits once
+	// separators are removed, and every other view refuses such rules. A
+	// code matches a whole number: no digit may stand next to it, and each
+	// run of a repeated digit must be as long as in the pattern ("2228" is
+	// no "228"). Separators may stand inside it ("14_88"). The view should
+	// keep digits as they are.
+	Numbers bool
 }
 
 // Pack is a language pack: a language with its views, the restrictions of

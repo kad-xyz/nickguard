@@ -224,7 +224,19 @@ func checkRows(rows []row, packs []nickguard.Pack) []issue {
 	cfg := compile.Config{Layers: [][]rule.Rule{layer}, Options: normalize.DefaultOptions()}
 	langs := make(map[string]*normalize.Language, len(packs))
 	for _, p := range packs {
-		cfg.Packs = append(cfg.Packs, compile.Pack{Name: p.Name, Language: p.Language})
+		// Only the views of number codes are kept: a number pattern enters
+		// them alone. The other restrictions of the views are left out, so
+		// that every rule is checked in every letter view.
+		var pols map[string]compile.Policy
+		for name, pol := range p.Policies {
+			if pol.Numbers {
+				if pols == nil {
+					pols = make(map[string]compile.Policy)
+				}
+				pols[name] = compile.Policy{Numbers: true}
+			}
+		}
+		cfg.Packs = append(cfg.Packs, compile.Pack{Name: p.Name, Language: p.Language, Policies: pols})
 		langs[p.Name] = p.Language
 	}
 	set, warns := compile.Build(cfg)

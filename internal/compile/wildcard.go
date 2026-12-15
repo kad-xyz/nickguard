@@ -14,6 +14,7 @@ import (
 // pass runs only when a folded text has a masked rune. It looks for rules in
 // windows of the folded nickname that contain masked runes:
 //
+//   - number codes ("228") take no part: a mask stands for a letter;
 //   - only Block rules (by effective action) decide; Allow rules take part
 //     too, so that an allow-listed word with a mask in it ("sc*nthorpe")
 //     still suppresses the matches inside it;
@@ -72,7 +73,7 @@ func (v *View) indexMasked() {
 	for ei := range v.Entries {
 		e := &v.Entries[ei]
 		n := len(e.Runes)
-		if n < minMaskedLen || (e.Action != rule.Block && e.Action != rule.Allow) || !maskable(e) {
+		if n < minMaskedLen || e.Code || (e.Action != rule.Block && e.Action != rule.Allow) || !maskable(e) {
 			continue
 		}
 		k := maskKey{n: n, first: e.Runes[0], last: e.Runes[n-1]}

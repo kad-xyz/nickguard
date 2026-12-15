@@ -5,6 +5,7 @@ package compile
 import (
 	"fmt"
 	"strings"
+	"unicode"
 
 	"github.com/kad-xyz/nickguard/internal/ahocorasick"
 	"github.com/kad-xyz/nickguard/normalize"
@@ -31,12 +32,18 @@ type Policy struct {
 	// MinContains is the minimum folded pattern length of a Contains rule;
 	// 0 means no limit.
 	MinContains int
+	// Numbers makes the view a view of number codes: it admits only rules
+	// whose pattern is a number, and only such views admit them.
+	Numbers bool
 }
 
 // admits reports whether a rule with its own action a (as declared, before
-// any category override), match mode m and folded length n enters a view
-// with this policy.
-func (p Policy) admits(a rule.Action, m rule.MatchMode, n int) bool {
+// any category override), match mode m and folded length n, whose pattern
+// is a number code or not, enters a view with this policy.
+func (p Policy) admits(a rule.Action, m rule.MatchMode, n int, code bool) bool {
+	if code != p.Numbers {
+		return false
+	}
 	if m == rule.Contains && p.MinContains > 0 && n < p.MinContains {
 		return false
 	}
@@ -86,6 +93,7 @@ type Entry struct {
 	Action rule.Action // effective action: Allow or a deciding action
 	Runes  []rune      // folded pattern
 	Run    []int       // repeat count of each folded rune in the pattern
+	Code   bool        // the pattern is a number code, matched as a whole number
 }
 
 // View is the compiled matcher of one view of one pack.
@@ -194,7 +202,11 @@ func Build(c Config) (*Set, []Warning) {
 		s.Rules[i] = list[i].rule
 		r := &s.Rules[i]
 		var empty, single bool
+		code := isCode(r.Pattern, popts)
 		for _, vi := range list[i].views {
+			if policies[vi].Numbers != code {
+				continue // not admitted whatever it folds to; saves the fold
+			}
 			v := &s.Views[vi]
 			t := normalize.Fold(r.Pattern, v.Language, v.View, popts)
 			n := len(t.Runes)
@@ -208,11 +220,11 @@ func Build(c Config) (*Set, []Warning) {
 			}
 			// Admission is a property of the rule: its own action decides,
 			// the effective action only changes what a match reports.
-			if !policies[vi].admits(r.Action, r.Match, n) {
+			if !policies[vi].admits(r.Action, r.Match, n, code) {
 				continue
 			}
 			v.ByLen[n] = append(v.ByLen[n], len(v.Entries))
-			v.Entries = append(v.Entries, Entry{Rule: r, Action: list[i].action, Runes: t.Runes, Run: t.Run})
+			v.Entries = append(v.Entries, Entry{Rule: r, Action: list[i].action, Runes: t.Runes, Run: t.Run, Code: code})
 		}
 		if empty {
 			warns = append(warns, Warning{Rule: *r, Msg: "pattern folds to nothing"})
@@ -227,6 +239,27 @@ func Build(c Config) (*Set, []Warning) {
 	}
 	s.buildSkeleton(c.Skeleton, list)
 	return s, warns
+}
+
+// isCode reports whether pattern is a number code: after normalization
+// without a language, it is made only of decimal digits.
+func isCode(pattern string, o normalize.Options) bool {
+	// A letter never normalizes to a digit: most patterns stop here.
+	for _, r := range pattern {
+		if unicode.IsLetter(r) {
+			return false
+		}
+	}
+	t := normalize.Fold(pattern, nil, nil, o)
+	if len(t.Runes) == 0 {
+		return false
+	}
+	for _, r := range t.Runes {
+		if !unicode.IsDigit(r) {
+			return false
+		}
+	}
+	return true
 }
 
 // merge applies the layers in order: a later rule with the same key
