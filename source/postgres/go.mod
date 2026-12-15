@@ -4,7 +4,7 @@ go 1.23.0
 
 require (
 	github.com/jackc/pgx/v5 v5.7.6
-	github.com/kad-xyz/nickguard v0.0.0-20261214204939-d2ac03d0eb92
+	github.com/kad-xyz/nickguard v0.1.0
 )
 
 require (

@@ -4,7 +4,7 @@ go 1.26.0
 
 require (
 	github.com/jackc/pgx/v5 v5.7.6
-	github.com/kad-xyz/nickguard v0.0.0-20261214204939-d2ac03d0eb92
+	github.com/kad-xyz/nickguard v0.1.0
 	github.com/kad-xyz/nickguard/source/postgres v0.0.0-00010101000000-000000000000
 	github.com/testcontainers/testcontainers-go v0.38.0
 	github.com/testcontainers/testcontainers-go/modules/postgres v0.38.0
