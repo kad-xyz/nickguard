@@ -370,6 +370,68 @@ func TestCheckLongLookalikeRuns(t *testing.T) {
 	expectAction(t, g, "455", rule.Block)
 }
 
+// allowGuard builds the digit stub pack with a blocking rule for "ass" in
+// the given mode and the allow rule "mass" (CONTAINS).
+func allowGuard(t *testing.T, assMode rule.MatchMode) *nickguard.Guard {
+	t.Helper()
+	g, err := nickguard.New(nickguard.WithPacks(nickguard.Pack{
+		Name:     "d",
+		Language: digitLang,
+		Rules: []rule.Rule{
+			r("ass", assMode, rule.Block, "profanity", "d"),
+			r("mass", rule.Contains, rule.Allow, "", "d"),
+		},
+	}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return g
+}
+
+// An allow-listed word is a word a reader sees whole: an ALLOW match must
+// not cross a separator or an invisible character, and spelling it letter
+// by letter does not make it either. Repeats, case and lookalikes still
+// fold as usual; a case change inside the allowed word is accepted.
+func TestCheckAllowStaysInOnePiece(t *testing.T) {
+	tok := allowGuard(t, rule.Token)
+	for nick, span := range map[string]nickguard.Span{
+		"m_ass":   {Start: 2, End: 5},
+		"Tom_ass": {Start: 4, End: 7},
+		"m.ass":   {Start: 2, End: 5},
+		"m-ass":   {Start: 2, End: 5},
+		"m ass":   {Start: 2, End: 5},
+		"m_455":   {Start: 2, End: 5},
+		"m_a_s_s": {Start: 2, End: 7},
+	} {
+		d := expectAction(t, tok, nick, rule.Block)
+		if len(d.Findings) != 1 || d.Findings[0].Span != span {
+			t.Errorf("Check(%q): want one finding with span %v, got %+v", nick, span, d.Findings)
+		}
+	}
+	// With "ass" as a whole word these never match: "m" before "ass" is
+	// no boundary, and neither is an invisible character.
+	for _, nick := range []string{"mass", "Mass", "massive", "m4ss", "m\u200bass"} {
+		expectAction(t, tok, nick, rule.None)
+	}
+
+	// With "ass" as a substring the allow rule decides.
+	sub := allowGuard(t, rule.Contains)
+	for _, nick := range []string{"mass", "Mass", "MASS", "mAss", "maass", "massive", "m4ss", "m@ss"} {
+		expectAction(t, sub, nick, rule.None)
+	}
+	for nick, span := range map[string]nickguard.Span{
+		"m_ass":      {Start: 2, End: 5},
+		"m\u200bass": {Start: 2, End: 5},
+		"m_a_s_s":    {Start: 2, End: 7},
+		"m_455":      {Start: 2, End: 5},
+	} {
+		d := expectAction(t, sub, nick, rule.Block)
+		if len(d.Findings) != 1 || d.Findings[0].Span != span {
+			t.Errorf("Check(%q): want one finding with span %v, got %+v", nick, span, d.Findings)
+		}
+	}
+}
+
 // Allocations of Check on dcc655a, before lookalikes were read at word
 // boundaries, for nicknames whose candidates are rejected by a boundary
 // between two real letters ("class" for "ass", "HelloWorld" for "low").

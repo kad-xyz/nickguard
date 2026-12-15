@@ -92,7 +92,12 @@ func (s *Set) accept(e *Entry, sc *scan, start, end int) (Span, bool) {
 				return Span{}, false
 			}
 		}
-		return Span{Start: t.Start[start], End: t.End[last]}, true
+		sp := Span{Start: t.Start[start], End: t.End[last]}
+		if e.Action == rule.Allow &&
+			!s.onePiece(t, start, end, t.PieceOff[start], t.PieceOff[last]+t.PieceNum[last], sp) {
+			return Span{}, false
+		}
+		return sp, true
 	}
 
 	// A run at an edge of the occurrence may continue across separators
@@ -129,6 +134,9 @@ func (s *Set) accept(e *Entry, sc *scan, start, end int) (Span, bool) {
 	if inNumber(t.Orig, sp, s.before(t.Orig, sp.Start), s.after(t.Orig, sp.End)) {
 		return Span{}, false
 	}
+	if e.Action == rule.Allow && !s.onePiece(t, start, end, firstLo, lastHi, sp) {
+		return Span{}, false
+	}
 	if m == rule.Contains {
 		return sp, true
 	}
@@ -143,6 +151,39 @@ func (s *Set) accept(e *Entry, sc *scan, start, end int) (Span, bool) {
 		return Span{}, false
 	}
 	return sp, true
+}
+
+// onePiece reports whether the occurrence [start, end) of t lies in one
+// piece of the nickname, as an allow-listed word must ("m_ass" is no
+// "mass", nor is "m_a_s_s"): no separator between its runs, a single piece
+// in every run (the first run uses the pieces from firstLo on, the last run
+// those before lastHi), and no invisible character inside the span sp.
+// Repeats, case and lookalikes inside the piece are fine.
+func (s *Set) onePiece(t *normalize.Text, start, end, firstLo, lastHi int, sp Span) bool {
+	last := end - 1
+	for k := start; k < end; k++ {
+		if k > start && t.SepBefore[k] {
+			return false
+		}
+		lo, hi := t.PieceOff[k], t.PieceOff[k]+t.PieceNum[k]
+		if k == start {
+			lo = firstLo
+		}
+		if k == last {
+			hi = lastHi
+		}
+		if hi-lo != 1 {
+			return false
+		}
+	}
+	if s.Options.StripInvisible {
+		for j := sp.Start; j < sp.End; j++ {
+			if normalize.IsInvisible(t.Orig[j]) {
+				return false
+			}
+		}
+	}
+	return true
 }
 
 // trimRepeats leaves out of the span sp the lookalikes at its edges that
