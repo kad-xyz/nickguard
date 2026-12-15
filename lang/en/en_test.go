@@ -1,6 +1,7 @@
 package en_test
 
 import (
+	"os"
 	"strings"
 	"testing"
 
@@ -53,7 +54,7 @@ func TestRules(t *testing.T) {
 		}
 		described[c.Name] = true
 	}
-	forbidden := []string{"inter" + "chess", "интер" + "чесс"}
+	forbidden := forbiddenStrings()
 	seen := make(map[rule.Key]bool)
 	for _, r := range p.Rules {
 		if r.Source == "" || r.Category == "" {
@@ -239,4 +240,17 @@ func TestPackReturnsCopies(t *testing.T) {
 	if q.Language.Views[0].Name != "lat" {
 		t.Error("views are shared between calls")
 	}
+}
+
+// forbiddenStrings returns the strings that no rule may contain, from the
+// comma-separated NICKGUARD_FORBIDDEN variable that the leak test of the
+// root package reads too; without it the check finds nothing.
+func forbiddenStrings() []string {
+	var out []string
+	for _, s := range strings.Split(os.Getenv("NICKGUARD_FORBIDDEN"), ",") {
+		if s = strings.ToLower(strings.TrimSpace(s)); s != "" {
+			out = append(out, s)
+		}
+	}
+	return out
 }

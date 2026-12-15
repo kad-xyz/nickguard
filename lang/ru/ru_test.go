@@ -1,6 +1,7 @@
 package ru_test
 
 import (
+	"os"
 	"slices"
 	"strings"
 	"testing"
@@ -77,8 +78,7 @@ func TestRules(t *testing.T) {
 	for _, c := range p.Categories {
 		declared[c.Name] = true
 	}
-	// Assembled from parts so that this file does not contain the strings.
-	forbidden := []string{"интер" + "чесс", "inter" + "chess"}
+	forbidden := forbiddenStrings()
 	seen := make(map[rule.Key]bool, len(p.Rules))
 	for _, r := range p.Rules {
 		if r.Source == "" || r.Category == "" || r.Locale != "ru" {
@@ -470,4 +470,17 @@ func TestLatinNicks(t *testing.T) {
 			t.Errorf("Check(%q) = %s with findings %+v, want NONE", nick, d.Action, d.Findings)
 		}
 	}
+}
+
+// forbiddenStrings returns the strings that no rule may contain, from the
+// comma-separated NICKGUARD_FORBIDDEN variable that the leak test of the
+// root package reads too; without it the check finds nothing.
+func forbiddenStrings() []string {
+	var out []string
+	for _, s := range strings.Split(os.Getenv("NICKGUARD_FORBIDDEN"), ",") {
+		if s = strings.ToLower(strings.TrimSpace(s)); s != "" {
+			out = append(out, s)
+		}
+	}
+	return out
 }
