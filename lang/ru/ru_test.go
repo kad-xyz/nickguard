@@ -1,6 +1,7 @@
 package ru_test
 
 import (
+	"fmt"
 	"os"
 	"slices"
 	"strings"
@@ -350,6 +351,32 @@ func TestNumberCodes(t *testing.T) {
 	g = newGuard(t, nickguard.WithPacks(ru.Pack()), nickguard.WithoutCategories("drugs"))
 	if d := g.Check("ivan228"); d.Action != rule.None {
 		t.Errorf("without drugs: Check(ivan228) = %s, want NONE", d.Action)
+	}
+}
+
+// TestDroppedSoftSign checks a "ь" or "ъ" that a view drops: it does not
+// hide the end of a word ("сукаь", "бл9ть"), and it does not change the
+// reported spans, so that the same word found in several views is reported
+// once ("блядь": the cyr view keeps the "ь").
+func TestDroppedSoftSign(t *testing.T) {
+	g := newGuard(t, nickguard.WithPacks(ru.Pack()))
+	for nick, want := range map[string][]string{
+		"блядь":     {"бляд 0 4", "блядь 0 5"},
+		"блядьIvan": {"бляд 0 4", "блядь 0 5"},
+		"ььблядь":   {"бляд 2 6"},
+	} {
+		var got []string
+		for _, f := range g.Check(nick).Findings {
+			got = append(got, fmt.Sprintf("%s %d %d", f.Rule.Pattern, f.Span.Start, f.Span.End))
+		}
+		if !slices.Equal(got, want) {
+			t.Errorf("Check(%q) findings = %q, want %q", nick, got, want)
+		}
+	}
+	for _, nick := range []string{"сукаь", "бл9ть", "хуйь"} {
+		if d := g.Check(nick); d.Action != rule.Block {
+			t.Errorf("Check(%q) = %s, want BLOCK", nick, d.Action)
+		}
 	}
 }
 
