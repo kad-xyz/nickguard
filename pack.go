@@ -6,7 +6,8 @@ import (
 )
 
 // ViewPolicy restricts which rules enter a view. A pack sets it per view;
-// WithViewPolicy replaces it.
+// WithViewPolicy replaces it. Fields may be added: write it with field
+// names (v0.1.1 added Numbers, so unkeyed literals no longer compile).
 type ViewPolicy struct {
 	// Actions lists the deciding actions allowed in the view; empty means
 	// all. A rule is admitted by its own action, whatever WithCategoryAction
@@ -22,8 +23,8 @@ type ViewPolicy struct {
 	// run of a repeated digit must be as long as in the pattern ("2228" is
 	// no "228"). Separators may split it only into groups of two digits or
 	// more with no other group of digits next to it across separators:
-	// "14_88" matches, "2.28" and "12.14.88" do not. The view should keep
-	// digits as they are.
+	// "14_88" matches, "2.28" and "12.14.88" do not. Only TOKEN and EXACT
+	// codes are admitted. The view should keep digits as they are.
 	Numbers bool
 }
 

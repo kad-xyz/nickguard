@@ -174,9 +174,18 @@ digits stands next to it across separators. With
 `228ivan`, `14_88` and `ivan_14_88` are caught, and `1228`, `2280`, `2228`,
 `2.28`, `2_2_8` and the date `12.14.88` are other numbers. The rule that a
 match made only of digits is a number (`455` is no `ass`) concerns letter
-patterns and does not apply to codes. A pack without such a view does not
-match codes at all; `nickguard lint` reports such a rule as not matching
-its own pattern.
+patterns and does not apply to codes. Only `TOKEN` and `EXACT` (the whole
+nickname) keep the meaning of a whole number, so a code with `CONTAINS`,
+`PREFIX` or `SUFFIX` is dropped with a warning. A code in packs without a
+view of numbers (the English pack alone) enters no view and is dropped with
+a warning too; so is any rule that every view's policy refuses. The
+warnings come in `ReloadInfo.Warnings`, on the standard error of
+`nickguard check` and as problems of `nickguard lint`. This changed in
+v0.1.1: before, a pattern of digits was read as letters (`8008` caught
+`boob`). To catch a word written in digits, write the word (`boob`): the
+views read such spellings themselves where a letter is present (`b00b`).
+`WithViewPolicy("ru", "num", ...)` without `Numbers: true` turns the view
+into a letter view and switches the codes off.
 
 ## Layers
 
@@ -315,7 +324,10 @@ the broadest rules first.
   continues the word, so `sHit1you`, `ass1a`, `my4ss` and `d1ck5ucker`
   pass. A word that needs a third reading passes: the Russian `mix` view
   reads `4` as `ч`, `c` as `с`, `ye` as `уе` and `1` as `и`, so `cyк4`,
-  `syk4`, `myd4k`, `mydac`, `yebal` and `za1upa` pass. The English pack
+  `syk4`, `myd4k`, `mydac`, `yebal` and `za1upa` pass; `y` there is
+  always `у`, so `yobaniy`, `sykinsyn`, `Py3da` and `eb4n` pass. A `ь` or
+  `ъ` that a view drops does not end the word after it (`сукаь` is caught)
+  but hides the start of the word before it (`ьсука`, `ъхуй` pass). The English pack
   does not fold `v` to `u` or `ph` to `f` (`fvck`, `phuck` pass).
 - **Masked letters.** One `*` or `?` is exactly one letter; only `BLOCK`
   rules; patterns of at least 4 letters; at most half of the letters masked;
@@ -343,14 +355,16 @@ the broadest rules first.
   reserved `bot` and `бот`), and Latin words that are
   exact transliterations of Russian obscenities (`huevo`, `suka`, `debil`,
   `Hui`, `Huy`, `Li_Hui`, `manda`; with `y` read as `у`: `Eby`, `Hyett`,
-  `Hyi`, `MyDacha`). Lift the latter with an allow rule for
+  `Hyi`, `MyDacha`, and with `c` read as `с`: `Cuka`/`Čuka`, `Suyka`;
+  `Hyek`, `Ebyt`). Lift the latter with an allow rule for
   the `en` locale only (`hui;ALLOW;TOKEN;;en`): with an empty locale the
   allow rule enters the Russian views too and lifts the Cyrillic word.
 - **Number codes.** Only in packs with a view of number codes (the Russian
   pack); ASCII digits and those NFKC turns into them (`２２８`), not other
   scripts' digits (`٢٢٨`); a split code counts only as two-digit groups
   standing alone (`14_88`, not `2.28` or `12.14.88`), while a contiguous one
-  keeps the simple rule, so the `228` of `+7-999-228-14-88` is caught.
+  keeps the simple rule, so the `228` of `+7-999-228-14-88`, `v1.228.0`,
+  `228.5` and the `1488` of `1488-1` are caught; only `TOKEN` and `EXACT`.
 - **Russian pack.** 1425 rules from LDNOOBW (CC BY 4.0), djantimat (MIT),
   censor-text/profanity-list (Unlicense) and the project's own list. No
   political content.

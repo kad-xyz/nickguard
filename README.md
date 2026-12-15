@@ -152,6 +152,15 @@ wherever it stands: `455`, `ivan_455`, `8008` and `Max19455` pass; `a55`,
 where every piece between separators is one letter: `s_h_i_t` and `a_ss`
 match, `as_s` and `pen_is_land` do not.
 
+**Number codes.** Since v0.1.1 a pattern made only of digits (`228`) is a
+number code: only a view of numbers matches it (the Russian `num` view),
+as a whole number, and only in `TOKEN` or `EXACT` mode; any other mode, and
+a code in packs without such a view (the English pack alone), are dropped
+with a warning in `ReloadInfo.Warnings`. In v0.1.0 such a pattern was read
+as letters (`8008` caught `boob`). To catch a word written in digits, write
+the word (`boob`): the views read `8008`-style spellings themselves where a
+letter is present (`b00b`).
+
 **Layers.** The rules of the packs come first, then each source in the order
 of `WithSources`. A later rule with the same key replaces an earlier one (the
 key ignores the case of the pattern and spaces around the pattern and the
@@ -589,9 +598,11 @@ nickguard dryrun --rules new.csv --nicks nicks.txt --top 50
 - Known false positives of transliteration: the Latin `Hui`, `Huy`,
   `Li_Hui` and `manda` are blocked, and, since the `mix` view reads `y` as
   `у`, the surnames `Eby` and `Hyett`, `Hyi` and `MyDacha` (read as `ебу`,
-  `хует`, `хуи`, `мудач`). Lift them with allow rules for the `en`
-  locale only, for example `hui;ALLOW;TOKEN;;en` (and `huy`, `manda` the
-  same way): the Cyrillic `хуй` stays blocked. An allow rule with an empty
+  `хует`, `хуи`, `мудач`), the Indonesian and Malay word and Croatian
+  surname `Cuka`/`Čuka` (`c` reads as `с`, so `сука`), `Hyek` (`хуёк`),
+  `Ebyt` (`ебут`) and `Suyka` (`сука`). Lift them with allow rules for the
+  `en` locale only, for example `hui;ALLOW;TOKEN;;en` (and `huy`, `manda`,
+  `eby`, `cuka` the same way): the Cyrillic `хуй` stays blocked. An allow rule with an empty
   locale enters the Russian views too and lifts the Cyrillic word as well.
 - Number codes are matched in ASCII digits and in the digits that NFKC
   turns into them (fullwidth `２２８`, superscript, mathematical digits);
@@ -607,6 +618,14 @@ nickguard dryrun --rules new.csv --nicks nicks.txt --top 50
   `ye` is `уе`, so `yebal` passes (`yeban` is caught as `уебан`); `1` is
   `и`, never `л` (`za1upa` passes); a Cyrillic lookalike of a Latin letter
   that stands for a Cyrillic one passes (`нyi`, with Cyrillic `н` for `h`).
+  `y` in `mix` is always `у` and `4` always `ч`, so `yobaniy`, `sykinsyn`
+  and `eb4n` pass, and so does `Py3da` (`3` is `з`, but `y` is `у`).
+- A `ь` or `ъ` that a view drops does not end a word after it (`сукаь` is
+  caught), but one before a word hides its start: `ьсука` and `ъхуй` pass.
+- A contiguous number code is caught inside versions and decimals too:
+  `v1.228.0`, `228.5`, `1488-1`.
+- `WithViewPolicy("ru", "num", ...)` without `Numbers: true` turns the view
+  into a letter view and switches the codes off (with a warning per code).
 
 **Lookalike key**
 
@@ -692,3 +711,21 @@ gosh-darnit (MIT). The root package holds a snapshot of Unicode 15.0.0 data
 for `SkeletonV1` (Unicode License V3). Notices and
 attributions are in [NOTICE](NOTICE); every rule names its source in its
 `source`, `source_url` and `attribution` fields.
+
+## Changes in v0.1.1
+
+- The Russian pack has a `mix` view for words that mix transliteration with
+  lookalikes or with digits for Cyrillic letters (`hyi`, `mydak`, `pi3da`,
+  `bl9t`, `бл9ть`, `4urka`); `xyi` and the Ukrainian `і` are read in `cyr`.
+  A `ь` or `ъ` that a view drops no longer hides the end of a word.
+- Number codes: a pattern made only of digits is matched as a whole number
+  by a view of numbers (`ViewPolicy.Numbers`, the Russian `num` view) and no
+  longer read as letters; a code without such a view, or with a mode other
+  than `TOKEN` or `EXACT`, is dropped with a warning. The Russian pack blocks
+  `228` (new category `drugs`, on by default) and `1488` (`hate_ethnic`).
+  Ordinary nicknames with 228, such as `Lvl228`, are blocked; switch it off
+  with `WithoutCategories("drugs")` or a row `228;OFF;TOKEN;;ru`.
+- `ViewPolicy` has a new field, `Numbers`: unkeyed composite literals of it
+  no longer compile.
+- `Check` of 32 runes with both packs takes 17.2 µs instead of 11.0 µs (two
+  more views); see Benchmarks.
