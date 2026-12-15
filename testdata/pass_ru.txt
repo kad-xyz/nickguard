@@ -632,3 +632,22 @@ k4ter
 # Transliterated words and names with y for "у" and digits for Cyrillic
 # letters, which the mix view reads as Cyrillic
 Kyiv Mykola Myron Lyuba Yuri Sykora mydryi mydrost myzyka sydba hydozhnik hytor pyshkin sykno syhar hyligan hylahyp syvenir mykha mytnyi pyteshestvie sykhoi ysy dyhi hydoi hydenkii sykonnyi syknom hyliganka myd kyrtka lyk dysh hyzhe sykina 3ebra 6aba 9blok0 4ai 4asy 6elka
+
+# Numbers around the offensive codes 228 and 1488: a longer number that
+# holds their digits is another number
+0228
+2280
+1228
+22800
+12281
+user2289
+14880
+21488
+1988
+1984
+1945
+dima_2008
+88vasya
+vasya88
+228228
+89992281488

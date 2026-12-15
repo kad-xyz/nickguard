@@ -11,6 +11,7 @@ const (
 	viewCyr = "cyr" // visual: look-alike Latin letters, digits and symbols to Cyrillic
 	viewLat = "lat" // transliteration: Cyrillic to Latin, ambiguous spellings merged
 	viewMix = "mix" // mixed: Latin to Cyrillic, ambiguous letters and digits read the other way than lat
+	viewNum = "num" // number codes: digits kept as they are, only rules whose pattern is a number
 )
 
 // minContainsLat is the shortest folded CONTAINS pattern that takes part in
@@ -210,6 +211,9 @@ func newLanguage() *normalize.Language {
 				Map:      maps.Clone(mixMap),
 				Digraphs: append([]normalize.Digraph(nil), mixDigraphs...),
 			},
+			// The num view keeps digits, so that a code such as "228" is
+			// matched as the number it is, never as letters.
+			{Name: viewNum},
 		},
 	}
 }

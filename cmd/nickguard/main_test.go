@@ -224,6 +224,19 @@ func TestLintClean(t *testing.T) {
 	}
 }
 
+// A number code is a rule like any other: lint accepts it in the num view
+// of the Russian pack, and an OFF row with its key is valid.
+func TestLintNumberCodes(t *testing.T) {
+	p := writeFile(t, "rules.csv", header+
+		"322;BLOCK;TOKEN;drugs;ru\n"+
+		"1488;BLOCK;TOKEN;hate_ethnic;ru\n"+
+		"228;OFF;TOKEN;;ru\n")
+	code, out, errOut := call(t, "", "lint", "--packs", "ru", p)
+	if code != 0 || out != "" {
+		t.Errorf("code = %d, output %q, stderr %q; want a clean file", code, out, errOut)
+	}
+}
+
 func TestLintChecks(t *testing.T) {
 	p := writeFile(t, "rules.csv", header+
 		"хуй;BLOCK;CONTAINS;profanity;ru\n"+ // 2

@@ -323,6 +323,35 @@ func TestViewMixOneFinding(t *testing.T) {
 	}
 }
 
+// TestNumberCodes checks the offensive number codes of the pack: matched as
+// a whole number only, in the num view, with their categories.
+func TestNumberCodes(t *testing.T) {
+	g := newGuard(t, nickguard.WithPacks(ru.Pack()))
+	for nick, category := range map[string]string{
+		"228": "drugs", "ivan228": "drugs", "Ivan_228": "drugs", "228ivan": "drugs",
+		"xX228Xx": "drugs", "vasya-228": "drugs", "2_2_8": "drugs", "Вася228": "drugs",
+		"1488": "hate_ethnic", "ivan1488": "hate_ethnic", "14_88": "hate_ethnic",
+		"14-88": "hate_ethnic", "14.88": "hate_ethnic", "14 88": "hate_ethnic",
+	} {
+		d := g.Check(nick)
+		if d.Action != rule.Block || len(d.Findings) == 0 || d.Findings[0].Category != category || !hasView(d, "num") {
+			t.Errorf("Check(%q) = %s with findings %+v, want BLOCK %s from num", nick, d.Action, d.Findings, category)
+		}
+	}
+	for _, nick := range []string{
+		"1228", "2280", "22800", "12281", "user2289", "14880", "21488", "2024", "1988", "88", "28", "22",
+	} {
+		if d := g.Check(nick); d.Action != rule.None {
+			t.Errorf("Check(%q) = %s with findings %+v, want NONE", nick, d.Action, d.Findings)
+		}
+	}
+	// A service switches a code off by its category.
+	g = newGuard(t, nickguard.WithPacks(ru.Pack()), nickguard.WithoutCategories("drugs"))
+	if d := g.Check("ivan228"); d.Action != rule.None {
+		t.Errorf("without drugs: Check(ivan228) = %s, want NONE", d.Action)
+	}
+}
+
 func TestYoAndShortI(t *testing.T) {
 	// хуй is CONTAINS: three runes, so it stays out of the lat view, where
 	// "й" and "и" are the same letter.
@@ -359,8 +388,11 @@ func TestPackShape(t *testing.T) {
 	for _, v := range p.Language.Views {
 		names = append(names, v.Name)
 	}
-	if !slices.Equal(names, []string{"cyr", "lat", "mix"}) {
-		t.Errorf("views = %v, want [cyr lat mix]", names)
+	if !slices.Equal(names, []string{"cyr", "lat", "mix", "num"}) {
+		t.Errorf("views = %v, want [cyr lat mix num]", names)
+	}
+	if num, ok := p.Policies["num"]; !ok || !num.Numbers {
+		t.Errorf("Policies[num] = %+v, %v; want Numbers", num, ok)
 	}
 	for _, name := range []string{"lat", "mix"} {
 		pol, ok := p.Policies[name]

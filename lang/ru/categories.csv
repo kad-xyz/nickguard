@@ -2,6 +2,7 @@ name;group;default;description
 profanity;offensive;on;Russian obscene words (mat) and vulgarities
 abuse;offensive;on;Insults and abusive words aimed at a person
 sexual;offensive;on;Sexual terms and explicit references
-hate_ethnic;hate;on;Ethnic and national slurs
+hate_ethnic;hate;on;Ethnic and national slurs and neo-Nazi codes (1488)
 hate_lgbt;hate;on;Slurs against LGBT people
+drugs;offensive;on;Drug references, such as the number of the Russian drug article (228)
 impersonation;identity;on;Generic service and staff names that a user could use to pose as the platform

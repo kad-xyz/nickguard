@@ -177,6 +177,7 @@ every view of every connected pack.
 | `ru` | `cyr` | Latin lookalikes, digits and symbols to Cyrillic (`x`→`х`, `y`→`у`, `i`→`и`, `3`→`з`, `0`→`о`, `@`→`а`) | `xyй`, `xyi`, `п1зда`, `пи3да` |
 | `ru` | `lat` | Cyrillic transliterated to Latin, ambiguous spellings merged (`h`/`x`/`kh`, `y`/`i`/`j`, `c`/`k`, `v`/`w`, `f`/`ph`), digits and symbols for Latin letters (`1`→`i`, `0`→`o`, `4`→`a`) | `xuy`, `huy`, `khui`, `pizda`, `p1zda`, `pid0r` |
 | `ru` | `mix` | Latin transliterated to Cyrillic, with the readings `lat` does not take: `y`→`у`, `c`→`с`, `3`→`з`, `4`→`ч`, `6`→`б`, `9`→`я`; `ya`/`ia`/`ja`→`я`, `yo`→`е`; Cyrillic kept, with `й`/`ы`→`и`, `э`→`е`, `ь`/`ъ` dropped | `hyi`, `mydak`, `syka`, `pi3da`, `bl9t`, `бл9ть`, `4urka` |
+| `ru` | `num` | nothing: digits stay digits; only rules whose pattern is a number (codes) enter it, and no other view takes them | `228`, `ivan1488`, `14_88` |
 | `en` | `lat` | Cyrillic, Greek, fullwidth and circled lookalikes to Latin, plus `4`→`a`, `3`→`e`, `$`→`s` and similar | `$hit`, `sh1t`, `ｆｕｃｋ` |
 
 The `mix` view reads a word that mixes two disguises: transliteration with
@@ -211,7 +212,7 @@ nickguard.WithPacks(ru.Pack(), en.Pack())
 
 | Pack | Rules | Sources |
 |---|---|---|
-| `lang/ru` | 1423 | LDNOOBW Russian list (CC BY 4.0), djantimat (MIT), censor-text/profanity-list (Unlicense), the project's own list |
+| `lang/ru` | 1425 | LDNOOBW Russian list (CC BY 4.0), djantimat (MIT), censor-text/profanity-list (Unlicense), the project's own list |
 | `lang/en` | 644 | gosh-darnit, go-profanity-out, go-away (all MIT), two allow rules and 16 reserved names of the project |
 
 Each rule keeps `source`, `source_url` and `attribution` of where it came
@@ -226,7 +227,7 @@ policies, rules and categories.
 
 | Pack | Categories |
 |---|---|
-| `ru` | `profanity`, `abuse`, `sexual`, `hate_ethnic`, `hate_lgbt`, `impersonation` |
+| `ru` | `profanity`, `abuse`, `sexual`, `hate_ethnic` (slurs and the neo-Nazi code `1488`), `hate_lgbt`, `drugs` (the drug article number `228`), `impersonation` |
 | `en` | `profanity`, `abuse`, `sexual`, `hate_ethnic`, `hate_lgbt`, `hate_disability`, `extremism`, `child_abuse`, `impersonation` |
 
 All built-in categories are on by default. A pack may declare a category off
@@ -244,6 +245,18 @@ own rule file), is on.
 
 A trailing `*` matches a prefix. `ALLOW` rules work whatever the category
 options.
+
+**Number codes.** The Russian pack blocks two numbers that are offensive in
+Russian-language nicknames: `228` (the article of the Russian criminal code
+on drugs; category `drugs`) and `1488` (a neo-Nazi code; `hate_ethnic`). They
+are matched as a whole number only, with a letter, a separator or the edge
+next to them: `ivan228`, `228ivan`, `xX228Xx`, `14_88` and `14-88` are
+blocked, while `1228`, `2280`, `user2289` and `21488` are other numbers. `228`
+is a popular meme, so many ordinary nicknames carry it; a service that does
+not want it switches the category off with `WithoutCategories("drugs")`, or
+the single rule with a row `228;OFF;TOKEN;;ru` in its own rule file or
+table. Codes are ordinary rule rows: a service adds its own the same way
+(`322;BLOCK;TOKEN;drugs;ru`).
 
 ## Form checks
 
@@ -566,7 +579,7 @@ nickguard dryrun --rules new.csv --nicks nicks.txt --top 50
 
 **Russian pack**
 
-- 1423 rules from LDNOOBW (CC BY 4.0), djantimat (MIT),
+- 1425 rules from LDNOOBW (CC BY 4.0), djantimat (MIT),
   censor-text/profanity-list (Unlicense) and the project's own list.
 - No political content.
 - A Latin nickname that is an exact transliteration of a Russian obscenity
@@ -580,6 +593,11 @@ nickguard dryrun --rules new.csv --nicks nicks.txt --top 50
   locale only, for example `hui;ALLOW;TOKEN;;en` (and `huy`, `manda` the
   same way): the Cyrillic `хуй` stays blocked. An allow rule with an empty
   locale enters the Russian views too and lifts the Cyrillic word as well.
+- Number codes are matched in ASCII digits and in the digits that NFKC
+  turns into them (fullwidth `２２８`, superscript, mathematical digits);
+  other scripts' digits (`٢٢٨`) are not. Separators inside a code are
+  allowed, so `2.28`, `v2.2.8` and the date `12.14.88` are blocked too; a
+  phone-like `+7-999-228-14-88` is blocked, `89992281488` is not.
 - Mixed spellings are read by one view each, so a word that needs a third
   reading passes: `4` is `ч` in `mix`, so `cyк4`, `syk4` and `myd4k` (`4`
   for `а` next to `y` for `у`) pass; `c` is `с` there, so `mydac` passes;
@@ -635,10 +653,10 @@ go test -run '^$' -bench . -benchmem -count 5 .
 
 | Benchmark | Time per op | Memory per op | Allocations per op |
 |---|---|---|---|
-| `Check`, 8 runes, `ru` + `en`, every category | 4.2 µs | 10.1 KiB | 74 |
-| `Check`, 32 runes, `ru` + `en`, every category | 15.1 µs | 30.1 KiB | 88 |
+| `Check`, 8 runes, `ru` + `en`, every category | 4.9 µs | 12.6 KiB | 90 |
+| `Check`, 32 runes, `ru` + `en`, every category | 17.1 µs | 37.4 KiB | 107 |
 | `Check`, 32 runes, 10 000 synthetic rules (`en` views) | 2.9 µs | 7.5 KiB | 23 |
-| `Reload` of `ru` + `en` and a small source | 8.4 ms | 19.6 MiB | 133 344 |
+| `Reload` of `ru` + `en` and a small source | 8.6 ms | 19.7 MiB | 133 443 |
 | `SkeletonV1`, 32 runes | 2.3 µs | 396 B | 5 |
 
 The `bench` directory is a separate module that compares the four libraries

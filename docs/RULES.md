@@ -162,6 +162,19 @@ Russian category softened to `REVIEW` keeps its Latin spellings, and a
 `REVIEW` rule raised to `BLOCK` stays out of the `lat` and `mix` views.
 `nickguard.WithViewPolicy` changes these limits.
 
+A rule whose pattern is a number, made only of digits once separators are
+removed, is a **number code**. It enters only the views whose policy has
+`Numbers` set (the Russian `num` view, which keeps digits as they are) and
+none of the letter views, where digits would fold into letters. A code
+matches a whole number: no digit may stand next to it, every run of a
+repeated digit must be as long as in the pattern, and separators may stand
+inside. With `228;BLOCK;TOKEN;drugs;ru`, `ivan228`, `228ivan` and `22_8` are
+caught, and `1228`, `2280` and `2228` are other numbers. The rule that a
+match made only of digits is a number (`455` is no `ass`) concerns letter
+patterns and does not apply to codes. A pack without such a view does not
+match codes at all; `nickguard lint` reports such a rule as not matching
+its own pattern.
+
 ## Layers
 
 Rules come in layers: the built-in rules of each pack in the order of
@@ -330,7 +343,11 @@ the broadest rules first.
   `Hyi`, `MyDacha`). Lift the latter with an allow rule for
   the `en` locale only (`hui;ALLOW;TOKEN;;en`): with an empty locale the
   allow rule enters the Russian views too and lifts the Cyrillic word.
-- **Russian pack.** 1423 rules from LDNOOBW (CC BY 4.0), djantimat (MIT),
+- **Number codes.** Only in packs with a view of number codes (the Russian
+  pack); ASCII digits and those NFKC turns into them (`２２８`), not other
+  scripts' digits (`٢٢٨`); separators inside are allowed, so `2.28` and the
+  date `12.14.88` are caught as `228` and `1488`.
+- **Russian pack.** 1425 rules from LDNOOBW (CC BY 4.0), djantimat (MIT),
   censor-text/profanity-list (Unlicense) and the project's own list. No
   political content.
 - **Lookalike key.** Only visual twins, no replacements by meaning; the key
