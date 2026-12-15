@@ -7,7 +7,12 @@
 // through Notify, or both.
 //
 // Apply the schema with MigrationSQL (or migrations/001_init.sql for the
-// default names) before using the source.
+// default names) before using the source. Its CHECK constraints refuse rows
+// with an unknown action or match mode or a severity out of range.
+//
+// Notify holds a session of its own for LISTEN, which does not work through
+// PgBouncer in transaction pooling mode: there no events arrive and the
+// rules are updated by polling only, at the WithInterval interval.
 package postgres
 
 import (
@@ -367,11 +372,14 @@ const migrationTemplate = `-- nickguard rule source schema: rule table, version 
 CREATE TABLE IF NOT EXISTS {{table}} (
     id          bigserial   PRIMARY KEY,
     pattern     text        NOT NULL,
-    action      text        NOT NULL,
-    match       text        NOT NULL,
+    action      text        NOT NULL
+        CHECK (upper(btrim(action)) IN ('BLOCK', 'REVIEW', 'RESERVED', 'ALLOW', 'OFF', 'CANDIDATE')),
+    match       text        NOT NULL
+        CHECK (upper(btrim(match)) IN ('EXACT', 'TOKEN', 'PREFIX', 'SUFFIX', 'CONTAINS')),
     category    text        NOT NULL DEFAULT '',
     locale      text        NOT NULL DEFAULT '',
-    severity    smallint    NOT NULL DEFAULT 0,
+    severity    smallint    NOT NULL DEFAULT 0
+        CHECK (severity BETWEEN 0 AND 3),
     source      text,
     source_url  text,
     attribution text,

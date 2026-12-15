@@ -4,6 +4,7 @@ package integration_test
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"strconv"
@@ -12,6 +13,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/testcontainers/testcontainers-go"
 	tcpostgres "github.com/testcontainers/testcontainers-go/modules/postgres"
@@ -240,24 +242,52 @@ func TestLoad(t *testing.T) {
 	}
 }
 
+// badRows are rows that the schema rejects and Load would fail on.
+var badRows = []struct {
+	name, action, match string
+	severity            int
+}{
+	{"unknown action", "NUKE", "EXACT", 0},
+	{"none action", "NONE", "EXACT", 0},
+	{"unknown match", "BLOCK", "FUZZY", 0},
+	{"negative severity", "BLOCK", "EXACT", -1},
+	{"severity too high", "BLOCK", "EXACT", 4},
+}
+
+// The schema refuses a row with an unknown action or match mode or a
+// severity out of range, so a typo cannot be stored and break the load.
+// Names in any case with spaces around them are accepted, as Load reads
+// them.
+func TestSchemaRejectsBadRows(t *testing.T) {
+	ctx := context.Background()
+	admin := newAdmin(t)
+	apply(t, admin, "checked_rules", "checked_chan")
+	for _, c := range badRows {
+		t.Run(c.name, func(t *testing.T) {
+			_, err := admin.Exec(ctx,
+				`INSERT INTO "checked_rules" (pattern, action, match, severity) VALUES ('bad', $1, $2, $3)`,
+				c.action, c.match, c.severity)
+			var pgErr *pgconn.PgError
+			if !errors.As(err, &pgErr) || pgErr.Code != "23514" {
+				t.Errorf("insert: got %v, want a check violation (23514)", err)
+			}
+		})
+	}
+	exec(t, admin, `INSERT INTO "checked_rules" (pattern, action, match, severity) VALUES ('ok', ' block ', 'Token', 3)`)
+}
+
+// A table made without the checks (by hand, or by an older schema) can
+// still hold a bad row: Load then fails and names the row.
 func TestLoadRejectsBadRows(t *testing.T) {
 	ctx := context.Background()
 	admin := newAdmin(t)
 	src := postgres.New(newPool(t), postgres.WithTable("bad_rules"), postgres.WithChannel("bad_chan"))
-	cases := []struct {
-		name, action, match string
-		severity            int
-	}{
-		{"unknown action", "NUKE", "EXACT", 0},
-		{"none action", "NONE", "EXACT", 0},
-		{"unknown match", "BLOCK", "FUZZY", 0},
-		{"negative severity", "BLOCK", "EXACT", -1},
-		{"severity too high", "BLOCK", "EXACT", 4},
-	}
-	for _, c := range cases {
+	for _, c := range badRows {
 		t.Run(c.name, func(t *testing.T) {
 			exec(t, admin, `DROP TABLE IF EXISTS "bad_rules"`)
 			apply(t, admin, "bad_rules", "bad_chan")
+			exec(t, admin, `ALTER TABLE "bad_rules" DROP CONSTRAINT "bad_rules_action_check",
+				DROP CONSTRAINT "bad_rules_match_check", DROP CONSTRAINT "bad_rules_severity_check"`)
 			insertRule(t, admin, "bad_rules", "fine", "BLOCK", "EXACT")
 			var id int64
 			if err := admin.QueryRow(ctx,

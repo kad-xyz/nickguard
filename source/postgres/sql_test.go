@@ -55,6 +55,9 @@ func TestMigrationSQLSubstitutesNames(t *testing.T) {
 		`EXECUTE FUNCTION "my_rules_bump"();`,
 		`EXECUTE FUNCTION "my_rules_touch"();`,
 		`UNIQUE (locale, pattern, match)`,
+		`CHECK (upper(btrim(action)) IN ('BLOCK', 'REVIEW', 'RESERVED', 'ALLOW', 'OFF', 'CANDIDATE'))`,
+		`CHECK (upper(btrim(match)) IN ('EXACT', 'TOKEN', 'PREFIX', 'SUFFIX', 'CONTAINS'))`,
+		`CHECK (severity BETWEEN 0 AND 3)`,
 	} {
 		if !strings.Contains(got, want) {
 			t.Errorf("MigrationSQL output lacks %q", want)

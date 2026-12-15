@@ -424,7 +424,14 @@ go func() { _ = g.Run(ctx) }()
 ```
 
 The same schema for the default names is in
-`source/postgres/migrations/001_init.sql`.
+`source/postgres/migrations/001_init.sql`. Its `CHECK` constraints refuse a
+row with an unknown action or match mode or a severity out of range, so a
+typo cannot be stored and fail the whole load.
+
+`LISTEN/NOTIFY` needs a session of its own and does not work through
+PgBouncer in transaction pooling mode: there the source gets no events and
+relies on polling, so choose the poll interval (`postgres.WithInterval`)
+with that in mind, or give the source a direct connection.
 
 **Your own source** implements `nickguard.Source` (`Name`, `Load`) and,
 optionally, `Versioned` (a cheap version check), `Notifier` (change events)

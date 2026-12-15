@@ -261,8 +261,10 @@ The Postgres source reads the same fields from a table (see
 `pattern`, `action`, `match`, `category`, `locale`, `severity`, `source`,
 `source_url`, `attribution`, plus `enabled` and `updated_at`. Only rows with
 `enabled` set are loaded, in `id` order. The pair `(locale, pattern, match)`
-is unique, as the key of a rule. A row with an unknown action or match mode,
-or a severity out of range, fails the whole load with an error that names
+is unique, as the key of a rule. The schema's `CHECK` constraints refuse a
+row with an unknown action or match mode or a severity out of range; names
+are read in any case, with spaces around them. In a table made without
+those constraints such a row fails the whole load with an error that names
 the row; the source then keeps its last good rules.
 
 ## Checking a rule file

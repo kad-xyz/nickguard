@@ -3,11 +3,14 @@
 CREATE TABLE IF NOT EXISTS "nickguard_rules" (
     id          bigserial   PRIMARY KEY,
     pattern     text        NOT NULL,
-    action      text        NOT NULL,
-    match       text        NOT NULL,
+    action      text        NOT NULL
+        CHECK (upper(btrim(action)) IN ('BLOCK', 'REVIEW', 'RESERVED', 'ALLOW', 'OFF', 'CANDIDATE')),
+    match       text        NOT NULL
+        CHECK (upper(btrim(match)) IN ('EXACT', 'TOKEN', 'PREFIX', 'SUFFIX', 'CONTAINS')),
     category    text        NOT NULL DEFAULT '',
     locale      text        NOT NULL DEFAULT '',
-    severity    smallint    NOT NULL DEFAULT 0,
+    severity    smallint    NOT NULL DEFAULT 0
+        CHECK (severity BETWEEN 0 AND 3),
     source      text,
     source_url  text,
     attribution text,
