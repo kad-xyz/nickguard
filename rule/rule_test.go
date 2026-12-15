@@ -1,6 +1,7 @@
 package rule
 
 import (
+	"encoding/json"
 	"strings"
 	"testing"
 )
@@ -194,5 +195,50 @@ func TestKeyIsCanonical(t *testing.T) {
 	}
 	if got := parsed[0].Key(); got != want {
 		t.Errorf("Key of the parsed rule = %+v, want %+v", got, want)
+	}
+}
+
+// Actions and match modes travel as their upper-case names, as in CSV.
+func TestTextMarshaling(t *testing.T) {
+	for a := None; a <= Candidate; a++ {
+		b, err := a.MarshalText()
+		if err != nil || string(b) != a.String() {
+			t.Errorf("%v.MarshalText() = %q, %v; want %q", a, b, err, a.String())
+		}
+		var got Action
+		if err := got.UnmarshalText([]byte(strings.ToLower(string(b)))); err != nil || got != a {
+			t.Errorf("UnmarshalText(%q) = %v, %v; want %v", b, got, err, a)
+		}
+	}
+	for m := Exact; m <= Contains; m++ {
+		b, err := m.MarshalText()
+		if err != nil || string(b) != m.String() {
+			t.Errorf("%v.MarshalText() = %q, %v; want %q", m, b, err, m.String())
+		}
+		var got MatchMode
+		if err := got.UnmarshalText(b); err != nil || got != m {
+			t.Errorf("UnmarshalText(%q) = %v, %v; want %v", b, got, err, m)
+		}
+	}
+	var a Action
+	if err := a.UnmarshalText([]byte("SOMETIMES")); err == nil {
+		t.Error("Action.UnmarshalText of an unknown name: want an error")
+	}
+	var m MatchMode
+	if err := m.UnmarshalText([]byte("")); err == nil {
+		t.Error("MatchMode.UnmarshalText of an empty name: want an error")
+	}
+
+	r := Rule{Pattern: "fuck", Action: Block, Match: Token}
+	b, err := json.Marshal(r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s := string(b); !strings.Contains(s, `"Action":"BLOCK"`) || !strings.Contains(s, `"Match":"TOKEN"`) {
+		t.Errorf("json.Marshal(rule) = %s, want names", s)
+	}
+	var back Rule
+	if err := json.Unmarshal(b, &back); err != nil || back != r {
+		t.Errorf("json.Unmarshal(%s) = %+v, %v; want %+v", b, back, err, r)
 	}
 }

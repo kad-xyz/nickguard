@@ -52,6 +52,28 @@ func ParseAction(s string) (Action, error) {
 	return None, fmt.Errorf("unknown action %q", s)
 }
 
+// MarshalText encodes the action as its upper-case name, as in rule files.
+// A value without a name is written as String gives it ("Action(9)"), which
+// UnmarshalText rejects.
+func (a Action) MarshalText() ([]byte, error) {
+	return []byte(a.String()), nil
+}
+
+// UnmarshalText decodes an action name as ParseAction does, and also
+// accepts NONE, the action of a decision without findings.
+func (a *Action) UnmarshalText(b []byte) error {
+	if strings.EqualFold(strings.TrimSpace(string(b)), actionNames[None]) {
+		*a = None
+		return nil
+	}
+	x, err := ParseAction(string(b))
+	if err != nil {
+		return err
+	}
+	*a = x
+	return nil
+}
+
 // Decides reports whether the action produces a decision on its own:
 // Review, Reserved and Block do; the rest do not.
 func (a Action) Decides() bool {
@@ -119,6 +141,23 @@ func ParseMatchMode(s string) (MatchMode, error) {
 		}
 	}
 	return 0, fmt.Errorf("unknown match mode %q", s)
+}
+
+// MarshalText encodes the match mode as its upper-case name, as in rule
+// files. A value without a name is written as String gives it
+// ("MatchMode(0)"), which UnmarshalText rejects.
+func (m MatchMode) MarshalText() ([]byte, error) {
+	return []byte(m.String()), nil
+}
+
+// UnmarshalText decodes a match mode name as ParseMatchMode does.
+func (m *MatchMode) UnmarshalText(b []byte) error {
+	x, err := ParseMatchMode(string(b))
+	if err != nil {
+		return err
+	}
+	*m = x
+	return nil
 }
 
 // Severity grades a rule: 0 unset, 1 mild, 2 medium, 3 severe.
