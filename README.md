@@ -210,8 +210,9 @@ nickguard.WithPacks(ru.Pack(), en.Pack())
 Each rule keeps `source`, `source_url` and `attribution` of where it came
 from. `ru.Pack(ru.WithoutRules())` connects the language without its rules,
 so that only your own rules are checked. `Pack` returns a fresh copy on every
-call, so you can edit its rules or view tables before passing it on. A pack
-of your own is a `nickguard.Pack` value: a name, a `normalize.Language`, view
+call, so you can edit its rules or view tables before passing it on; do not
+change a pack (its rules, tables or categories) after `New`, since the guard
+reads it again on every `Reload`. A pack of your own is a `nickguard.Pack` value: a name, a `normalize.Language`, view
 policies, rules and categories.
 
 ## Categories
@@ -242,6 +243,12 @@ options.
 Package `form`. Every check is separate, has its own code and reports
 `BLOCK` unless `form.WithAction` says otherwise, for example
 `form.NoURL(form.WithAction(rule.Review))`.
+
+Form checks look at the characters as given, so pass nicknames in NFC
+(`norm.NFC.String` of `golang.org/x/text/unicode/norm`): in a decomposed `й`
+or `é` the accent is a combining mark of its own, which `Charset` rejects
+and `NoSeparatorEdges` counts as a separator. Dictionary rules normalize the
+nickname themselves.
 
 | Code | Check |
 |---|---|
@@ -335,6 +342,9 @@ is rejected by the database.
   and `NIKE` share a key, and so do `вова` and `boba`. In the same way `ь`
   and `в` fold to `b`, and `г` to `r`.
 - The key does not depend on packs, options or tables of the library.
+- A nickname of separators only (`__`, `.-.`) gets an empty key. Do not
+  store empty keys in a unique index: reject such nicknames with the form
+  checks, or leave the key column `NULL` for them.
 
 **The key of a nickname never changes.** The table and the character
 universe (Unicode 15.0.0) are frozen and pinned by a golden test. A different
@@ -536,8 +546,9 @@ nickguard dryrun --rules new.csv --nicks nicks.txt --top 50
 
   Expect false positives with short patterns, and try the file with
   `nickguard dryrun` on real nicknames first.
-- Known false positives of repeat collapsing: `assess` (read as `asses`) and
-  `a552` (`5` reads as `s` next to a real letter).
+- Known false positives of repeat collapsing: `assess` (read as `asses`),
+  `a552` (`5` reads as `s` next to a real letter), and `boot`, reserved as
+  `bot`.
 
 **Russian pack**
 
@@ -548,6 +559,11 @@ nickguard dryrun --rules new.csv --nicks nicks.txt --top 50
   is blocked even when it is a word in another language (`huevo`, `suka`,
   `debil`). The reserved `бот` in Latin reserves `boot` (`oo` collapses to
   `o`).
+- Known false positives of transliteration: the Latin `Hui`, `Huy`,
+  `Li_Hui` and `manda` are blocked. Lift them with allow rules for the `en`
+  locale only, for example `hui;ALLOW;TOKEN;;en` (and `huy`, `manda` the
+  same way): the Cyrillic `хуй` stays blocked. An allow rule with an empty
+  locale enters the Russian views too and lifts the Cyrillic word as well.
 - A digit standing for a Cyrillic letter in Latin text is read as the Latin
   letter (`3aebal` passes: `3` reads as `e`, not `з`), and `ё` written as
   `yo` is not caught.

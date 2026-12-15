@@ -316,8 +316,11 @@ the broadest rules first.
   every other word is whole-word, so `xbitchx` passes.
 - **Known false positives.** `assess` (repeat collapsing reads it as
   `asses`), `a552` (`5` reads as `s` next to a real letter), `boot` (the
-  reserved Russian `бот` in Latin), and Latin words that are exact
-  transliterations of Russian obscenities (`huevo`, `suka`, `debil`).
+  reserved `bot` and `бот`), and Latin words that are
+  exact transliterations of Russian obscenities (`huevo`, `suka`, `debil`,
+  `Hui`, `Huy`, `Li_Hui`, `manda`). Lift the latter with an allow rule for
+  the `en` locale only (`hui;ALLOW;TOKEN;;en`): with an empty locale the
+  allow rule enters the Russian views too and lifts the Cyrillic word.
 - **Russian pack.** 1421 rules from LDNOOBW (CC BY 4.0), djantimat (MIT),
   censor-text/profanity-list (Unlicense) and the project's own list. No
   political content.
