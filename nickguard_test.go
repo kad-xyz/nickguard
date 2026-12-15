@@ -8,6 +8,7 @@ import (
 	"unicode"
 
 	"github.com/kad-xyz/nickguard"
+	"github.com/kad-xyz/nickguard/lang/en"
 	"github.com/kad-xyz/nickguard/normalize"
 	"github.com/kad-xyz/nickguard/rule"
 )
@@ -211,8 +212,10 @@ func TestCheckDigitLookalikeBoundary(t *testing.T) {
 		// The 5 only repeats the real s: it is trimmed from the match and,
 		// outside, a digit lookalike that reaches a letter.
 		"ass5et", "class55",
-		// A match without a real letter next to a digit is part of a number.
+		// A match made only of digits is a number, not a word: alone,
+		// next to separators or next to other digits.
 		"2455", "1455", "Max19455", "Sasha2455", "User1455",
+		"455", "_455_", "Tom_455", "4_5_5", "0055",
 		"Big4ss", "BIG4ss", "Bigass", "BIGass",
 		"a5ucker", "hol3s", "hole1s",
 		// Accepted losses, the price of reading "c1ass" as one word.
@@ -229,8 +232,8 @@ func TestCheckDigitLookalikeBoundary(t *testing.T) {
 		// A trailing lookalike that only repeats the last real letter is
 		// trimmed from the match; outside, the word digit 4 ends the word.
 		"suka4ever", "suka4you", "sukA4ever", "nigga4life",
-		// Matches without a real letter stand alone or next to separators.
-		"455", "_455_", "Tom_455",
+		// A symbol or a letter in the match makes it a word.
+		"@$$", "a$$", "4$$", "a_5_5", "Tom_a55",
 		// "a55" has a real letter; the unfolded 2 is a boundary.
 		"a552",
 		// Case through a lookalike.
@@ -354,9 +357,10 @@ func TestCheckLongLookalikeRuns(t *testing.T) {
 		nick string
 		want rule.Action
 	}{
-		{g, strings.Repeat("455", 33333), rule.None}, // a number
-		{g, strings.Repeat("as5", 33333), rule.None}, // lookalike inside every match
-		{ones, strings.Repeat("1", 100000), rule.Block},
+		{g, strings.Repeat("455", 33333), rule.None},         // a number
+		{g, strings.Repeat("as5", 33333), rule.None},         // lookalike inside every match
+		{ones, strings.Repeat("1", 100000), rule.None},       // a number
+		{ones, "i" + strings.Repeat("1", 99999), rule.Block}, // a word with a letter
 	} {
 		start := time.Now()
 		d := c.g.Check(c.nick)
@@ -367,7 +371,7 @@ func TestCheckLongLookalikeRuns(t *testing.T) {
 			t.Errorf("Check of %q...: Action = %s, want %s", c.nick[:3], d.Action, c.want)
 		}
 	}
-	expectAction(t, g, "455", rule.Block)
+	expectAction(t, g, "455", rule.None)
 }
 
 // allowGuard builds the digit stub pack with a blocking rule for "ass" in
@@ -401,7 +405,7 @@ func TestCheckAllowStaysInOnePiece(t *testing.T) {
 		"m.ass":   {Start: 2, End: 5},
 		"m-ass":   {Start: 2, End: 5},
 		"m ass":   {Start: 2, End: 5},
-		"m_455":   {Start: 2, End: 5},
+		"m_a55":   {Start: 2, End: 5},
 		"m_a_s_s": {Start: 2, End: 7},
 	} {
 		d := expectAction(t, tok, nick, rule.Block)
@@ -427,7 +431,7 @@ func TestCheckAllowStaysInOnePiece(t *testing.T) {
 		"m_ass":      {Start: 2, End: 5},
 		"m\u200bass": {Start: 2, End: 5},
 		"m_a_s_s":    {Start: 2, End: 7},
-		"m_455":      {Start: 2, End: 5},
+		"m_a55":      {Start: 2, End: 5},
 	} {
 		d := expectAction(t, sub, nick, rule.Block)
 		if len(d.Findings) != 1 || d.Findings[0].Span != span {
@@ -820,5 +824,20 @@ func TestConcurrentCheck(t *testing.T) {
 	close(errs)
 	for e := range errs {
 		t.Error(e)
+	}
+}
+
+// With the real English pack a match made only of digits is a number and
+// passes; a match with a letter or a symbol lookalike in it is a word.
+func TestCheckDigitsOnlyMatchIsNumber(t *testing.T) {
+	g, err := nickguard.New(nickguard.WithPacks(en.Pack()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, nick := range []string{"455", "ivan_455", "user-455", "k_7175", "8008", "Max19455"} {
+		expectAction(t, g, nick, rule.None)
+	}
+	for _, nick := range []string{"a55", "4ss", "@$$", "a$$", "5hit", "sh1t", "a_5_5"} {
+		expectAction(t, g, nick, rule.Block)
 	}
 }

@@ -133,8 +133,9 @@ Digits and symbols that the view reads as letters (`1` as `i`, `0` as `o`,
 `$` as `s`) are letters inside a match (`c0ck`). Outside it, the word goes
 on only through digits that reach a real letter (`c1ass` is one word);
 a symbol, a digit the view does not fold and the word digits `2`, `4` and
-`8` end it (`fuck4you`, `fuck!you`). A match with no real letter next to
-another digit is part of a number (`Max19455`).
+`8` end it (`fuck4you`, `fuck!you`). A match made only of digits is a
+number, not a word, wherever it stands (`455`, `ivan_455`, `Max19455`); a
+letter or a symbol in it makes it a word (`a55`, `@$$`).
 
 **Separators inside a match.** `CONTAINS` and `EXACT` ignore separators.
 `TOKEN`, `PREFIX` and `SUFFIX` cross them only in letter-by-letter spelling:

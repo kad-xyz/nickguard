@@ -93,6 +93,9 @@ func (s *Set) accept(e *Entry, sc *scan, start, end int) (Span, bool) {
 			}
 		}
 		sp := Span{Start: t.Start[start], End: t.End[last]}
+		if numberOnly(t, start, end, t.PieceOff[start], t.PieceOff[last]+t.PieceNum[last], sp) {
+			return Span{}, false
+		}
 		// An exact match is the whole nickname, so a case change inside
 		// it leaves it standing as a word.
 		if e.Action == rule.Allow &&
@@ -133,7 +136,7 @@ func (s *Set) accept(e *Entry, sc *scan, start, end int) (Span, bool) {
 		sp.End = max(sp.End, t.End[k])
 	}
 	sp = trimRepeats(e, t, start, end, firstLo, lastHi, sp)
-	if inNumber(t.Orig, sp, s.before(t.Orig, sp.Start), s.after(t.Orig, sp.End)) {
+	if numberOnly(t, start, end, firstLo, lastHi, sp) {
 		return Span{}, false
 	}
 	if e.Action == rule.Allow && !s.onePiece(t, start, end, firstLo, lastHi, sp) {
@@ -313,21 +316,38 @@ func trimRepeats(e *Entry, t *normalize.Text, start, end, firstLo, lastHi int, s
 	return sp
 }
 
-// inNumber reports whether the span sp has no real letter and the original
-// rune directly before it (index before) or after it (index after) is a
-// number: then the match is part of a number ("Sasha2455", "Max19455"),
-// not a word written with lookalikes.
-func inNumber(orig []rune, sp Span, before, after int) bool {
-	digitAt := func(j int) bool { return j >= 0 && j < len(orig) && unicode.IsNumber(orig[j]) }
-	if !digitAt(before) && !digitAt(after) {
-		return false
-	}
-	for j := sp.Start; j < sp.End; j++ {
-		if unicode.IsLetter(orig[j]) {
-			return false
+// numberOnly reports whether the occurrence [start, end) of t, with span
+// sp, is made only of digits: every original rune it folds from is a
+// number. Such a match is a number ("455", "ivan_455", "Max19455"), not a
+// word written with lookalikes, wherever it stands. A letter or a symbol
+// lookalike makes it a word ("a55", "@$$", "a_5_5"). Separators between
+// the pieces and invisible characters do not count. The first run uses the
+// pieces from firstLo on, the last run those before lastHi; only runes
+// inside sp count.
+func numberOnly(t *normalize.Text, start, end, firstLo, lastHi int, sp Span) bool {
+	last := end - 1
+	digits := false
+	for k := start; k < end; k++ {
+		lo, hi := t.PieceOff[k], t.PieceOff[k]+t.PieceNum[k]
+		if k == start {
+			lo = firstLo
+		}
+		if k == last {
+			hi = lastHi
+		}
+		for p := lo; p < hi; p++ {
+			for j := max(t.PieceStart[p], sp.Start); j < min(t.PieceEnd[p], sp.End); j++ {
+				switch r := t.Orig[j]; {
+				case unicode.IsNumber(r):
+					digits = true
+				case normalize.IsInvisible(r):
+				default:
+					return false
+				}
+			}
 		}
 	}
-	return true
+	return digits
 }
 
 // trailingPieces returns the index of the first of the fewest trailing

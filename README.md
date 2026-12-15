@@ -142,8 +142,9 @@ are letters inside a match. Outside it, the word goes on only through
 digits that reach a real letter: `c1ass`, `a55et` and `hu1k` are one word
 each and pass. A symbol, a digit the view does not fold, and the digits `2`,
 `4` and `8` (read as "to", "for", "ate") end the word: `fuck4you` and
-`fuck!you` are caught. A match made only of digits next to another digit is
-part of a number: `Max19455` passes.
+`fuck!you` are caught. A match made only of digits is a number, not a word,
+wherever it stands: `455`, `ivan_455`, `8008` and `Max19455` pass; `a55`,
+`4ss`, `@$$` and `a_5_5` are words and are caught.
 
 **Separators inside a match.** `CONTAINS` and `EXACT` ignore them. `TOKEN`,
 `PREFIX` and `SUFFIX` cross separators only in letter-by-letter spelling,

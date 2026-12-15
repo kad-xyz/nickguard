@@ -307,7 +307,7 @@ Tom_ass	profanity
 Bob_ass	profanity
 cl_ass	profanity
 gr_ass	profanity
-Tom_455	profanity
+Tom_a55	profanity
 
 # A case change inside an allowed word ends the allow match
 TomAss	profanity

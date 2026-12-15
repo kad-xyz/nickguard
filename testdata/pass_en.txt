@@ -793,9 +793,16 @@ ScumDumpster
 PeacockSuckers
 HancockSuckers
 
-# Numbers with lookalike runs: no real letter next to the digits, so they
-# read as a number (years, phone-like tails, leet numbers)
+# Numbers with lookalike runs: a match made only of digits is a number,
+# wherever it stands (years, phone-like tails, leet numbers)
 Max19455
+455
+_455_
+Tom_455
+ivan_455
+user-455
+k_7175
+8008
 Sasha2455
 Ivan1337
 Dima4015
