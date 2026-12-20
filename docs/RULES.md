@@ -141,7 +141,9 @@ letter or a symbol in it makes it a word (`a55`, `@$$`).
 `TOKEN`, `PREFIX` and `SUFFIX` cross them only in letter-by-letter spelling:
 every piece between separators inside the match is one letter, where a piece
 of one repeated letter counts as one letter. `c_o_c_k` and `a_ss` match a
-whole-word rule; `as_s` and `pen_is_land` do not.
+whole-word rule; `as_s` and `pen_is_land` do not. A guard with
+`nickguard.WithSplitWords()` drops this limit for every rule but `ALLOW`
+and number codes: `sh_it` and `pen_is_land` match there too.
 
 ### Locale
 

@@ -152,6 +152,14 @@ wherever it stands: `455`, `ivan_455`, `8008` and `Max19455` pass; `a55`,
 where every piece between separators is one letter: `s_h_i_t` and `a_ss`
 match, `as_s` and `pen_is_land` do not.
 
+**Split words.** Since v0.1.2 the guard option `nickguard.WithSplitWords()`
+lifts that limit: `TOKEN`, `PREFIX` and `SUFFIX` rules also match a word
+broken by separators anywhere (`ху й`, `Вася ху й`, `sh_it`, `су ка`). The
+outer edges of the match must still be word boundaries, so `Мох Уй` and
+`Застрахуй` pass, and the span covers the word from its first piece to its
+last. `ALLOW` rules, number codes, `CONTAINS` and `EXACT` are not affected.
+The option is off by default; its cost is in Limitations.
+
 **Number codes.** Since v0.1.1 a pattern made only of digits (`228`) is a
 number code: only a view of numbers matches it (the Russian `num` view),
 as a whole number, and only in `TOKEN` or `EXACT` mode; any other mode, and
@@ -286,8 +294,10 @@ nickname themselves.
 | `form.invisible_chars` | `NoInvisible()`: invisible and control characters |
 | `form.disallowed_script` | `Scripts(tables)`: a letter outside the allowed alphabets |
 | `form.disallowed_char` | `Charset(extra)`: a character that is not a letter, a digit or in `extra` |
+| `form.disallowed_letter` | `Letters(alphabet)`: a letter that is not in `alphabet`, case ignored |
 | `form.mixed_scripts` | `NoMixedScripts(scope)`: alphabets mixed inside a word or the whole nickname |
 | `form.digits_only` | `NoDigitsOnly()`: digits and no letters |
+| `form.digits` | `NoDigits()`: any digit, ASCII or not |
 | `form.separator_edges` | `NoSeparatorEdges()`: a separator at the start or the end |
 | `form.separator_run` | `MaxSeparatorRun(n)`: more than `n` separators in a row |
 | `form.url_like` | `NoURL()`: a link or a domain (`http`, `www.`, `t.me/`, `site.com`) |
@@ -314,6 +324,30 @@ for _, nick := range []string{"ab", "Иванov", "www.example.com", "Иван_I
 // www.example.com BLOCK [form.url_like]
 // Иван_Ivan NONE []
 ```
+
+`Scripts` and `Charset` always admit digits and every letter of a script
+(`Иван2` and the Ukrainian `Її` pass with Cyrillic). For a stricter rule,
+such as Russian letters and single spaces only, combine `Letters` and
+`NoDigits` with the other checks. `Letters` looks only at letters and
+`NoDigits` only at digits; spaces and other characters stay with `Charset`.
+
+```go
+g, err := nickguard.New(nickguard.WithChecks(
+	form.Length(3, 20),
+	form.Letters("абвгдеёжзийклмнопрстуфхцчшщъыьэюя"),
+	form.NoDigits(),
+	form.Charset(" "),
+	form.NoSeparatorEdges(),
+	form.MaxSeparatorRun(1),
+))
+// Золотой Щит NONE []
+// Иван2 BLOCK [form.digits]
+// Їжак BLOCK [form.disallowed_letter]
+// Иван Ivan BLOCK [form.disallowed_letter]
+```
+
+Once a space is allowed, a word split by it (`ху й`) passes the dictionary
+rules unless the guard has `WithSplitWords()` (see Matching).
 
 ### Custom checks
 
@@ -511,7 +545,13 @@ nickguard dryrun --rules new.csv --nicks nicks.txt --top 50
   characters and combining marks, camelCase boundaries.
 - Whole-word rules (`TOKEN`, `PREFIX`, `SUFFIX`) cross separators only in
   letter-by-letter spelling: `s_h_i_t`, `a_s_s` and `a_ss` are caught,
-  `sh_it` and `as_s` are not.
+  `sh_it` and `as_s` are not, unless the guard has `WithSplitWords()`.
+- With `WithSplitWords()` two separate words that join into a rule word are
+  matched too: `Ху Ли` is blocked by `хули`, `Crazy As S` by `ass`, and
+  `pen_is_land` gets `REVIEW` from `penis`. On the test corpora (about 1,600
+  clean nicknames, each also joined with the next one by a space) and on
+  10,000 generated Russian "adjective noun" nicknames nothing was decided,
+  but nicknames built from short syllables can be.
 - An upper-case letter followed by a lower-case one is not a word boundary:
   `xXshitXx` is not caught (`xX_shit_Xx` is).
 - The digit rule has accepted misses: a digit that reads as a letter and
@@ -731,3 +771,14 @@ attributions are in [NOTICE](NOTICE); every rule names its source in its
 - The Russian pack has 12 more rows, for `ебан`, `ёбаная`, `уебал`, the
   glued `сукабля` and spellings that no view reads: `yobaniy`, `yobany`,
   `sykinsyn`, `Py3da`, `py3dec`, `cyк4`, `myd4k`, `za1upa`.
+
+## Changes in v0.1.2
+
+- `form.Letters(alphabet)` (`form.disallowed_letter`) admits only the
+  letters of the given alphabet, case ignored; `form.NoDigits()`
+  (`form.digits`) forbids digits. Together they express "Russian letters
+  and spaces"; `form.Default()` is unchanged.
+- `nickguard.WithSplitWords()` lets `TOKEN`, `PREFIX` and `SUFFIX` rules
+  match a word broken by separators anywhere (`ху й`, `sh_it`), not only
+  letter by letter. Off by default: without it every decision is the same
+  as in v0.1.1.
