@@ -161,7 +161,9 @@ func (s *Set) accept(e *Entry, sc *scan, start, end int) (Span, bool) {
 		return sp, true
 	}
 
-	if !spelledOut(t, start, end, firstLo, lastHi) {
+	// A word broken by separators counts only when spelled out letter by
+	// letter, unless split words are on (never for Allow rules).
+	if !spelledOut(t, start, end, firstLo, lastHi) && (!s.SplitWords || e.Action == rule.Allow) {
 		return Span{}, false
 	}
 	if m != rule.Suffix && !s.boundary(sc, sp, sp.Start, s.before(t.Orig, sp.Start)) {

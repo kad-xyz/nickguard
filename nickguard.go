@@ -125,11 +125,12 @@ func (g *Guard) compileConfig(layers [][]rule.Rule) compile.Config {
 		packs = append(packs, cp)
 	}
 	return compile.Config{
-		Packs:    packs,
-		Layers:   layers,
-		Options:  c.norm,
-		Resolve:  newCategoryFilter(c.packs, c).resolve,
-		Skeleton: SkeletonV1,
+		Packs:      packs,
+		Layers:     layers,
+		Options:    c.norm,
+		Resolve:    newCategoryFilter(c.packs, c).resolve,
+		Skeleton:   SkeletonV1,
+		SplitWords: c.splitWords,
 	}
 }
 

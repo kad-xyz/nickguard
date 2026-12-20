@@ -85,6 +85,10 @@ type Config struct {
 	// Resolve) and the view index -1. Nicknames longer than
 	// SkeletonMaxRunes runes are not compared by key. Nil disables this.
 	Skeleton func(string) string
+	// SplitWords lets Token, Prefix and Suffix rules other than Allow match
+	// an occurrence broken by separators that is not spelled out letter by
+	// letter. Number codes are not affected.
+	SplitWords bool
 }
 
 // Entry is a rule compiled into one view.
@@ -116,9 +120,10 @@ type View struct {
 
 // Set is an immutable compiled rule set. It is safe for concurrent use.
 type Set struct {
-	Options normalize.Options
-	Views   []View
-	Rules   []rule.Rule
+	Options    normalize.Options
+	SplitWords bool // see Config.SplitWords
+	Views      []View
+	Rules      []rule.Rule
 
 	skeleton *skeletonIndex // nil when no rule is compared by lookalike key
 }
@@ -133,7 +138,7 @@ type kept struct {
 // Build compiles the configuration. Problems with individual rules are
 // returned as warnings; the set is always usable.
 func Build(c Config) (*Set, []Warning) {
-	s := &Set{Options: c.Options}
+	s := &Set{Options: c.Options, SplitWords: c.SplitWords}
 	var warns []Warning
 
 	var policies []Policy // by view index

@@ -25,6 +25,7 @@ type config struct {
 	catActions  []categoryAction
 	checks      []Check
 	policies    map[viewKey]ViewPolicy
+	splitWords  bool
 	errs        []error
 
 	sources      []Source
@@ -103,6 +104,16 @@ func WithViewPolicy(pack, view string, p ViewPolicy) Option {
 		}
 		c.policies[viewKey{pack, view}] = p
 	}
+}
+
+// WithSplitWords lets TOKEN, PREFIX and SUFFIX rules match a word broken by
+// separators anywhere inside it ("ху й", "sh_it"), not only one spelled out
+// letter by letter ("х_у_й"). The outer edges of the match must still be
+// word boundaries. ALLOW rules, number codes, CONTAINS and EXACT rules are
+// not affected. The cost is that two words which join into a rule word are
+// matched too. Off by default.
+func WithSplitWords() Option {
+	return func(c *config) { c.splitWords = true }
 }
 
 // WithSources adds rule sources. Their rules form layers after the pack

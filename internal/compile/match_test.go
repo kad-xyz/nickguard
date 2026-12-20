@@ -201,3 +201,72 @@ func TestAllowed(t *testing.T) {
 		t.Fatalf("got %+v", got)
 	}
 }
+
+func TestMatchSplitWords(t *testing.T) {
+	rules := []rule.Rule{
+		{Pattern: "мудак", Action: rule.Block, Match: rule.Token, Locale: "t"},
+		{Pattern: "гад", Action: rule.Block, Match: rule.Prefix, Locale: "t"},
+		{Pattern: "жаба", Action: rule.Block, Match: rule.Suffix, Locale: "t"},
+	}
+	tests := []struct {
+		nick string
+		want []Span // nil: no match
+	}{
+		{"му дак", []Span{{0, 6}}},
+		{"Вася_му_дак", []Span{{5, 11}}},
+		{"му.д.ак", []Span{{0, 7}}},
+		{"ому дак", nil},
+		{"му дакк", []Span{{0, 7}}},
+		{"г_адина", []Span{{0, 4}}},
+		{"зеленая_жа_ба", []Span{{8, 13}}},
+		{"ж_абаа", []Span{{0, 6}}},
+	}
+	off, _ := build(t, rules...)
+	on, _ := Build(Config{
+		Packs:      []Pack{{Name: "t", Language: testLang}},
+		Layers:     [][]rule.Rule{rules},
+		Options:    normalize.DefaultOptions(),
+		SplitWords: true,
+	})
+	for _, tc := range tests {
+		var got []Span
+		for _, m := range match(on, tc.nick) {
+			got = append(got, m.Span)
+		}
+		if len(got) != len(tc.want) {
+			t.Errorf("split %q: got %v, want %v", tc.nick, got, tc.want)
+			continue
+		}
+		for i := range got {
+			if got[i] != tc.want[i] {
+				t.Errorf("split %q: got %v, want %v", tc.nick, got, tc.want)
+			}
+		}
+	}
+	for _, nick := range []string{"му дак", "Вася_му_дак", "г_адина", "зеленая_жа_ба"} {
+		if m := match(off, nick); len(m) != 0 {
+			t.Errorf("without split words %q: got %+v, want none", nick, m)
+		}
+	}
+}
+
+// TestMatchSplitWordsAllow checks that an Allow rule is not widened: the
+// allowed word "мудак" broken in two does not lift the token "дак".
+func TestMatchSplitWordsAllow(t *testing.T) {
+	s, _ := Build(Config{
+		Packs: []Pack{{Name: "t", Language: testLang}},
+		Layers: [][]rule.Rule{{
+			{Pattern: "дак", Action: rule.Block, Match: rule.Token, Locale: "t"},
+			{Pattern: "мудак", Action: rule.Allow, Match: rule.Token, Locale: "t"},
+		}},
+		Options:    normalize.DefaultOptions(),
+		SplitWords: true,
+	})
+	m := match(s, "му дак")
+	if len(m) != 1 || m[0].Span != (Span{3, 6}) {
+		t.Fatalf("got %+v, want the token дак at {3 6}", m)
+	}
+	if m := match(s, "мудак"); len(m) != 0 {
+		t.Fatalf("the allowed word: got %+v, want none", m)
+	}
+}
