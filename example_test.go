@@ -55,6 +55,34 @@ func ExampleGuard_Check_form() {
 	// Иван_Ivan NONE []
 }
 
+func ExampleGuard_Check_letters() {
+	// Russian letters and single spaces, no digits.
+	g, err := nickguard.New(nickguard.WithChecks(
+		form.Length(3, 20),
+		form.Letters("абвгдеёжзийклмнопрстуфхцчшщъыьэюя"),
+		form.NoDigits(),
+		form.Charset(" "),
+		form.NoSeparatorEdges(),
+		form.MaxSeparatorRun(1),
+	))
+	if err != nil {
+		log.Fatal(err)
+	}
+	for _, nick := range []string{"Золотой Щит", "Иван2", "Їжак", "Иван Ivan"} {
+		d := g.Check(nick)
+		var codes []string
+		for _, f := range d.Findings {
+			codes = append(codes, f.Code)
+		}
+		fmt.Println(nick, d.Action, codes)
+	}
+	// Output:
+	// Золотой Щит NONE []
+	// Иван2 BLOCK [form.digits]
+	// Їжак BLOCK [form.disallowed_letter]
+	// Иван Ivan BLOCK [form.disallowed_letter]
+}
+
 func ExampleDecision_Mask() {
 	g, err := nickguard.New(nickguard.WithPacks(en.Pack()))
 	if err != nil {

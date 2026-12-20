@@ -29,6 +29,9 @@ type formCase struct {
 	span  nickguard.Span
 }
 
+// ruAlphabet is the Russian alphabet in lower case.
+const ruAlphabet = "абвгдеёжзийклмнопрстуфхцчшщъыьэюя"
+
 func TestChecks(t *testing.T) {
 	latCyr := []*unicode.RangeTable{unicode.Latin, unicode.Cyrillic}
 	cases := []formCase{
@@ -85,6 +88,21 @@ func TestChecks(t *testing.T) {
 		{"digits and letters", form.NoDigitsOnly(), "user1", "", span(0, 0)},
 		{"digits empty", form.NoDigitsOnly(), "", "", span(0, 0)},
 		{"digits separators only", form.NoDigitsOnly(), "___", "", span(0, 0)},
+
+		// Letters
+		{"letters ok", form.Letters(ruAlphabet), "Золотой Щит", "", span(0, 0)},
+		{"letters upper yo", form.Letters(ruAlphabet), "ЁЖ", "", span(0, 0)},
+		{"letters upper alphabet", form.Letters("АБЁ"), "абё", "", span(0, 0)},
+		{"letters ukrainian", form.Letters(ruAlphabet), "Її Її", form.CodeDisallowedLetter, span(0, 2)},
+		{"letters latin word", form.Letters(ruAlphabet), "Иван Ivan", form.CodeDisallowedLetter, span(5, 9)},
+		{"letters digits ignored", form.Letters(ruAlphabet), "Иван2", "", span(0, 0)},
+		{"letters empty", form.Letters(ruAlphabet), "", "", span(0, 0)},
+
+		// NoDigits
+		{"no digits tail", form.NoDigits(), "Иван2", form.CodeDigits, span(4, 5)},
+		{"no digits first run", form.NoDigits(), "a12b34", form.CodeDigits, span(1, 3)},
+		{"no digits none", form.NoDigits(), "Иван", "", span(0, 0)},
+		{"no digits fullwidth", form.NoDigits(), "２２", form.CodeDigits, span(0, 2)},
 
 		// NoSeparatorEdges
 		{"edges leading", form.NoSeparatorEdges(), "_user", form.CodeSeparatorEdges, span(0, 1)},
@@ -149,6 +167,14 @@ func TestWithAction(t *testing.T) {
 	if len(got) != 1 || got[0].Action != rule.Reserved {
 		t.Fatalf("NoURL with Reserved on %q = %+v, want one RESERVED finding", "site.ru", got)
 	}
+	got = form.Letters(ruAlphabet, form.WithAction(rule.Review)).Check(input("Ivan"))
+	if len(got) != 1 || got[0].Action != rule.Review {
+		t.Fatalf("Letters with Review on %q = %+v, want one REVIEW finding", "Ivan", got)
+	}
+	got = form.NoDigits(form.WithAction(rule.Review)).Check(input("Иван2"))
+	if len(got) != 1 || got[0].Action != rule.Review {
+		t.Fatalf("NoDigits with Review on %q = %+v, want one REVIEW finding", "Иван2", got)
+	}
 }
 
 func TestDefaultClean(t *testing.T) {
@@ -168,6 +194,9 @@ func allChecks() []nickguard.Check {
 		form.NoMixedScripts(form.MixNick),
 		form.MaxSeparatorRun(-1),
 		form.Length(-1, -1),
+		form.Letters(ruAlphabet),
+		form.Letters(""),
+		form.NoDigits(),
 	)
 }
 

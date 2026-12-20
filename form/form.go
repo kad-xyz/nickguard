@@ -1,6 +1,6 @@
 // Package form provides checks on the shape of a nickname: length, scripts,
-// allowed characters, mixed scripts, digits only, separators and URL-like
-// text. Each check is independent, reports findings with a stable code and
+// allowed characters and letters, mixed scripts, digits, separators and
+// URL-like text. Each check is independent, reports findings with a stable code and
 // is plugged into a guard with nickguard.WithChecks.
 //
 // Every check is safe for concurrent use and never panics, whatever the
@@ -32,6 +32,8 @@ const (
 	CodeSeparatorEdges   = "form.separator_edges"
 	CodeSeparatorRun     = "form.separator_run"
 	CodeURLLike          = "form.url_like"
+	CodeDisallowedLetter = "form.disallowed_letter"
+	CodeDigits           = "form.digits"
 )
 
 // Option configures a check.
@@ -175,6 +177,36 @@ func Charset(extra string, o ...Option) nickguard.Check {
 	}
 	return newCheck(func(_ *nickguard.Input, orig []rune) []hit {
 		return firstRun(CodeDisallowedChar, orig, bad)
+	}, o)
+}
+
+// Letters reports form.disallowed_letter for a letter that is not in
+// alphabet. Case is ignored: "ё" in alphabet admits "Ё" and the other way
+// round. Characters that are not letters (digits, separators) are left to
+// the other checks. The span covers the first run of disallowed letters.
+func Letters(alphabet string, o ...Option) nickguard.Check {
+	allowed := make(map[rune]bool)
+	for _, r := range alphabet {
+		allowed[r] = true
+		allowed[unicode.ToLower(r)] = true
+		allowed[unicode.ToUpper(r)] = true
+	}
+	bad := func(r rune) bool {
+		if !unicode.IsLetter(r) || allowed[r] {
+			return false
+		}
+		return !allowed[unicode.ToLower(r)] && !allowed[unicode.ToUpper(r)]
+	}
+	return newCheck(func(_ *nickguard.Input, orig []rune) []hit {
+		return firstRun(CodeDisallowedLetter, orig, bad)
+	}, o)
+}
+
+// NoDigits reports form.digits for any number (unicode.IsNumber), ASCII or
+// not. The span covers the first run of numbers.
+func NoDigits(o ...Option) nickguard.Check {
+	return newCheck(func(_ *nickguard.Input, orig []rune) []hit {
+		return firstRun(CodeDigits, orig, unicode.IsNumber)
 	}, o)
 }
 
