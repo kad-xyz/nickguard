@@ -460,3 +460,14 @@ func TestUnknownCommand(t *testing.T) {
 		t.Errorf("help: code = %d, output %q", code, out)
 	}
 }
+
+func TestLintTokenDoesNotCoverExact(t *testing.T) {
+	// Only EXACT matches pr_omo, even though the two patterns are identical.
+	p := writeFile(t, "rules.csv", header+
+		"promo;BLOCK;TOKEN;custom;en\n"+
+		"promo;BLOCK;EXACT;custom;en\n")
+	code, out, errOut := call(t, "", "lint", "--packs", "en", p)
+	if code != 0 || out != "" {
+		t.Errorf("code = %d, output %q, stderr %q; want a clean file", code, out, errOut)
+	}
+}
