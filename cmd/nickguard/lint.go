@@ -337,11 +337,11 @@ func matchesSelf(set *compile.Set, r rule.Rule) bool {
 // with the same action, locale and category:
 //   - CONTAINS covers any rule whose pattern contains its pattern;
 //   - PREFIX covers PREFIX and TOKEN rules whose pattern starts with its
-//     pattern; SUFFIX likewise with the end;
-//   - TOKEN covers the EXACT rule with the same pattern.
+//     pattern; SUFFIX likewise with the end.
 //
-// PREFIX and SUFFIX do not cover EXACT: EXACT ignores separators, while
-// they cross a separator only between single letters.
+// PREFIX, SUFFIX and TOKEN do not cover EXACT, even with the same pattern:
+// EXACT ignores separators ("pr_omo" is "promo"), while they cross a
+// separator only between single letters ("p_r_o_m_o").
 func covers(b, a *candidate) bool {
 	ra, rb := &a.rule, &b.rule
 	if ra.Action != rb.Action || ra.Locale != rb.Locale || ra.Category != rb.Category || ra.Key() == rb.Key() {
@@ -354,8 +354,6 @@ func covers(b, a *candidate) bool {
 		return (ra.Match == rule.Prefix || ra.Match == rule.Token) && strings.HasPrefix(a.folded, b.folded)
 	case rule.Suffix:
 		return (ra.Match == rule.Suffix || ra.Match == rule.Token) && strings.HasSuffix(a.folded, b.folded)
-	case rule.Token:
-		return ra.Match == rule.Exact && a.folded == b.folded
 	}
 	return false
 }

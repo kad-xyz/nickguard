@@ -286,6 +286,28 @@ func TestLintChecks(t *testing.T) {
 	}
 }
 
+// TOKEN does not cover EXACT with the same pattern: EXACT ignores the
+// separator in "pr_omo", which TOKEN crosses only letter by letter.
+func TestLintTokenDoesNotCoverExact(t *testing.T) {
+	const token, exact = "promo;BLOCK;TOKEN;custom;en\n", "promo;BLOCK;EXACT;custom;en\n"
+	both := writeFile(t, "rules.csv", header+token+exact)
+	code, out, errOut := call(t, "", "lint", "--packs", "en", both)
+	if code != 0 || out != "" {
+		t.Errorf("lint: code = %d, output %q, stderr %q; want a clean file", code, out, errOut)
+	}
+
+	// The EXACT rule is not redundant: without it the decision changes.
+	alone := writeFile(t, "token.csv", header+token)
+	for _, c := range []struct {
+		path string
+		code int
+	}{{both, 1}, {alone, 0}} {
+		if code, out, _ := call(t, "", "check", "--packs", "en", "--rules", c.path, "pr_omo"); code != c.code {
+			t.Errorf("check with %s: code = %d, output %q; want code %d", filepath.Base(c.path), code, out, c.code)
+		}
+	}
+}
+
 func TestLintBadFiles(t *testing.T) {
 	for name, content := range map[string]string{
 		"invalid-utf8": header + "\xff\xfe;BLOCK;TOKEN;x;ru\nок\xc0;BLOCK;CONTAINS;x;ru\n",
