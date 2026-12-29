@@ -490,7 +490,12 @@ if _, err := pool.Exec(ctx, schema); err != nil {
 	log.Fatal(err)
 }
 
-g, err := nickguard.New(nickguard.WithSources(postgres.New(pool)))
+g, err := nickguard.New(
+	// Пакет даёт представления, в которых ищутся правила; сами правила
+	// берутся только из таблицы.
+	nickguard.WithPacks(en.Pack(en.WithoutRules())),
+	nickguard.WithSources(postgres.New(pool)),
+)
 if err != nil {
 	log.Fatal(err)
 }

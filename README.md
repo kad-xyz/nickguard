@@ -487,7 +487,12 @@ if _, err := pool.Exec(ctx, schema); err != nil {
 	log.Fatal(err)
 }
 
-g, err := nickguard.New(nickguard.WithSources(postgres.New(pool)))
+g, err := nickguard.New(
+	// The pack supplies the views rules are matched in; the rules
+	// themselves come from the table alone.
+	nickguard.WithPacks(en.Pack(en.WithoutRules())),
+	nickguard.WithSources(postgres.New(pool)),
+)
 if err != nil {
 	log.Fatal(err)
 }

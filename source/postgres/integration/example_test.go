@@ -10,6 +10,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/kad-xyz/nickguard"
+	"github.com/kad-xyz/nickguard/lang/en"
 	"github.com/kad-xyz/nickguard/source/postgres"
 )
 
@@ -32,7 +33,12 @@ func Example_postgresSource() {
 		log.Fatal(err)
 	}
 
-	g, err := nickguard.New(nickguard.WithSources(postgres.New(pool)))
+	g, err := nickguard.New(
+		// The pack supplies the views rules are matched in; the rules
+		// themselves come from the table alone.
+		nickguard.WithPacks(en.Pack(en.WithoutRules())),
+		nickguard.WithSources(postgres.New(pool)),
+	)
 	if err != nil {
 		log.Fatal(err)
 	}
