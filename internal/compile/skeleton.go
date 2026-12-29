@@ -24,9 +24,9 @@ type skeletonIndex struct {
 
 // buildSkeleton indexes every kept rule declared Reserved by the key of its
 // pattern. The key does not depend on views, so the rule takes part even
-// where its view policies keep it out; rules whose key is empty are skipped
-// (Build has already warned about such patterns where they fold to
-// nothing).
+// where its view policies keep it out, except a number code that Build
+// refused; rules whose key is empty are skipped (Build has already warned
+// about such patterns where they fold to nothing).
 func (s *Set) buildSkeleton(key func(string) string, list []kept) {
 	if key == nil {
 		return
@@ -34,7 +34,7 @@ func (s *Set) buildSkeleton(key func(string) string, list []kept) {
 	idx := skeletonIndex{key: key, byKey: map[string][]int{}}
 	for i := range list {
 		r := &s.Rules[i]
-		if r.Action != rule.Reserved {
+		if r.Action != rule.Reserved || list[i].refused {
 			continue
 		}
 		k := key(r.Pattern)

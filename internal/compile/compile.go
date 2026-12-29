@@ -130,9 +130,10 @@ type Set struct {
 
 // kept is a rule that survived merging and validation.
 type kept struct {
-	rule   rule.Rule
-	action rule.Action
-	views  []int // indices into Set.Views
+	rule    rule.Rule
+	action  rule.Action
+	views   []int // indices into Set.Views
+	refused bool  // a number code dropped with a warning; matches nothing
 }
 
 // Build compiles the configuration. Problems with individual rules are
@@ -210,6 +211,7 @@ func Build(c Config) (*Set, []Warning) {
 		code := isCode(r.Pattern, popts)
 		if code && r.Match != rule.Token && r.Match != rule.Exact {
 			warns = append(warns, Warning{Rule: *r, Msg: "number code needs TOKEN or EXACT: a code matches a whole number"})
+			list[i].refused = true
 			continue
 		}
 		for _, vi := range list[i].views {
@@ -246,6 +248,7 @@ func Build(c Config) (*Set, []Warning) {
 		case entered || empty || single:
 		case code:
 			warns = append(warns, Warning{Rule: *r, Msg: "number code enters no view: no view of numbers among its packs"})
+			list[i].refused = true
 		default:
 			warns = append(warns, Warning{Rule: *r, Msg: "rule enters no view: the view policies refuse it"})
 		}

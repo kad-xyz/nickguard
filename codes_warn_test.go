@@ -6,6 +6,7 @@ import (
 
 	"github.com/kad-xyz/nickguard"
 	"github.com/kad-xyz/nickguard/lang/en"
+	"github.com/kad-xyz/nickguard/lang/ru"
 	"github.com/kad-xyz/nickguard/rule"
 )
 
@@ -78,4 +79,52 @@ func TestReloadWarnsNumberCodeMatchMode(t *testing.T) {
 	}
 	expectAction(t, g, "322", rule.Block)
 	expectAction(t, g, "ivan322", rule.None)
+}
+
+// A number code refused with a warning is dropped altogether: a RESERVED one
+// is not compared by lookalike key either ("101" and "lol" have one key).
+// Valid reservations, numbers included, keep their lookalikes.
+func TestRefusedNumberCodeHasNoLookalikes(t *testing.T) {
+	enPack, ruPack := en.Pack(en.WithoutRules()), ru.Pack(ru.WithoutRules())
+	tests := []struct {
+		name    string
+		pack    nickguard.Pack
+		rule    rule.Rule
+		warning string // "" for a valid rule
+		nicks   []string
+		want    rule.Action
+	}{
+		{"no view of numbers", enPack, r("101", rule.Token, rule.Reserved, "impersonation", "en"),
+			"enters no view", []string{"lol", "101"}, rule.None},
+		{"match mode", ruPack, r("322", rule.Prefix, rule.Reserved, "impersonation", "ru"),
+			"TOKEN or EXACT", []string{"322", "3_2_2"}, rule.None},
+		{"valid code", ruPack, r("101", rule.Token, rule.Reserved, "impersonation", "ru"),
+			"", []string{"lol", "101"}, rule.Reserved},
+		{"valid word", enPack, r("support", rule.Prefix, rule.Reserved, "impersonation", "en"),
+			"", []string{"Supp0rt", "s.u.p.p.o.r.t"}, rule.Reserved},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			rec := &recorder{}
+			g, err := nickguard.New(
+				nickguard.WithPacks(tt.pack),
+				nickguard.WithSources(newStub("s", tt.rule)),
+				nickguard.WithOnReload(rec.record),
+			)
+			if err != nil {
+				t.Fatalf("New: %v", err)
+			}
+			reload(t, g)
+			warnings := rec.last(t).Warnings
+			if tt.warning == "" && len(warnings) != 0 {
+				t.Errorf("warnings = %q, want none", warnings)
+			}
+			if tt.warning != "" && !warned(warnings, tt.rule.Pattern, tt.warning) {
+				t.Errorf("warnings %q do not refuse %q", warnings, tt.rule.Pattern)
+			}
+			for _, nick := range tt.nicks {
+				expectAction(t, g, nick, tt.want)
+			}
+		})
+	}
 }
