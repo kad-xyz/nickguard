@@ -12,6 +12,7 @@ import (
 
 	"github.com/kad-xyz/nickguard"
 	"github.com/kad-xyz/nickguard/lang/en"
+	"github.com/kad-xyz/nickguard/normalize"
 	"github.com/kad-xyz/nickguard/rule"
 )
 
@@ -346,6 +347,55 @@ func TestReloadCancelledDuringLoad(t *testing.T) {
 	err := g.Reload(ctx)
 	if !errors.Is(err, context.Canceled) {
 		t.Fatalf("Reload error = %v, want context.Canceled", err)
+	}
+	expectAction(t, g, "зюк", rule.Block)
+}
+
+// A cancellation while the set is being compiled, after every source has
+// loaded, leaves the set, the cached rules and their version in place.
+func TestReloadCancelledDuringBuild(t *testing.T) {
+	var onSeparator func() // called by every separator test when set
+	opts := normalize.DefaultOptions()
+	opts.IsSeparator = func(c rune) bool {
+		if onSeparator != nil {
+			onSeparator()
+		}
+		return normalize.DefaultSeparator(c)
+	}
+	rec := &recorder{}
+	src := newStub("s", zuk(rule.Block))
+	g := newGuard(t,
+		nickguard.WithSources(versioned{src}),
+		nickguard.WithNormalize(opts),
+		nickguard.WithOnReload(rec.record),
+	)
+	reload(t, g)
+
+	src.set("2", zuk(rule.Review))
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	onSeparator = cancel
+	err := g.Reload(ctx)
+	onSeparator = nil
+	if !errors.Is(err, context.Canceled) {
+		t.Errorf("Reload error = %v, want context.Canceled", err)
+	}
+	info := rec.last(t)
+	if info.Swapped || !errors.Is(info.Err, context.Canceled) {
+		t.Errorf("info = %+v, want a set not swapped and context.Canceled", info)
+	}
+	if st := info.Sources[0]; st.Err != nil || st.Version != "2" {
+		t.Errorf("source status = %+v, want a load that succeeded before the cancellation", st)
+	}
+	expectAction(t, g, "зюк", rule.Block)
+
+	// A failed load falls back to the cached rules: still the first ones.
+	src.fail(errors.New("boom"))
+	if err := g.Reload(context.Background()); err == nil {
+		t.Fatal("Reload succeeded, want the error of the source")
+	}
+	if st := rec.last(t).Sources[0]; !st.Stale || st.Version != "1" {
+		t.Errorf("source status = %+v, want stale with version 1", st)
 	}
 	expectAction(t, g, "зюк", rule.Block)
 }

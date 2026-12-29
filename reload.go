@@ -206,7 +206,7 @@ func (g *Guard) reloadLocked(ctx context.Context) ReloadInfo {
 		}
 	}
 	if err := ctx.Err(); err != nil {
-		info.Err = errors.Join(fmt.Errorf("nickguard: reload cancelled: %w", err), errors.Join(errs...))
+		info.Err = cancelledError(err, errs)
 		return info
 	}
 
@@ -217,6 +217,11 @@ func (g *Guard) reloadLocked(ctx context.Context) ReloadInfo {
 	set, warns, err := build(g.compileConfig(layers))
 	if err != nil {
 		info.Err = errors.Join(append(errs, err)...)
+		return info
+	}
+	// The build does not watch ctx: look again before anything is published.
+	if err := ctx.Err(); err != nil {
+		info.Err = cancelledError(err, errs)
 		return info
 	}
 	g.state.Store(&state{set: set})
@@ -234,6 +239,12 @@ func (g *Guard) reloadLocked(ctx context.Context) ReloadInfo {
 	info.Swapped = true
 	info.Err = errors.Join(errs...)
 	return info
+}
+
+// cancelledError reports a reload stopped by the context error err, along
+// with the errors of the sources that failed before.
+func cancelledError(err error, errs []error) error {
+	return errors.Join(fmt.Errorf("nickguard: reload cancelled: %w", err), errors.Join(errs...))
 }
 
 // sourceName returns the name of a source; a panic yields a placeholder.
