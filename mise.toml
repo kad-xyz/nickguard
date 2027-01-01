@@ -1,0 +1,15 @@
+# Go для обычной работы берётся из глобального конфига mise, golangci-lint — из ~/Personal/mise.toml.
+# go.mod обещает Go 1.23, и CI это проверяет: задача test-min делает то же локально.
+
+[tasks.test]
+description = "Тесты с детектором гонок"
+run = "go test -race ./..."
+
+[tasks.test-min]
+description = "Тесты на минимальной версии Go из go.mod (1.23), как в CI"
+run = "mise x go@1.23 -- go test -race ./..."
+env = { GOTOOLCHAIN = "local" }
+
+[tasks.lint]
+description = "golangci-lint как в CI"
+run = "golangci-lint run ./..."
